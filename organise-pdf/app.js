@@ -1,4 +1,4 @@
-import {init,uid,blankPage,loadSource,size,pageCanvas,ocrPages,readQR,printed,pageText,difference,makePDF,Zip} from './engine.js';
+import {init,uid,blankPage,loadSource,size,pageCanvas,ocrPages,readQR,printed,pageText,difference,visualFacts,makePDF,Zip} from './engine.js';
 const $=id=>document.getElementById(id),el=(p,t,s)=>{const e=document.createElement(t);if(s!==undefined)e.textContent=s;p.append(e);return e;};
 const btn=(p,t,fn)=>{const b=el(p,'button',t);b.type='button';b.onclick=fn;return b;};
 const pause=()=>new Promise(r=>setTimeout(r,0)),err=e=>String(e?.message||e);
@@ -15,7 +15,7 @@ function change(fn){if(busy)return;save();fn();refresh();}
 function undo(){if(busy||!history.length)return;future.push(snapshot());restore(history.pop());}
 function redo(){if(busy||!future.length)return;history.push(snapshot());restore(future.pop());}
 function setBusy(v){busy=v;for(const id of ['files','insertFile','clear'])$(id).disabled=v;$('cancel').disabled=!v;for(const b of $('editor').querySelectorAll('button'))b.disabled=v;for(const b of $('thumbs').querySelectorAll('input'))b.disabled=v;if(!v)refresh();}
-async function job(label,fn){if(busy||!ready)return;setBusy(true);cancelled=false;try{status(label,0);await fn();check();status('Done. Review the page workspace and export when ready.',100);}catch(e){status(err(e),0);}finally{setBusy(false);}}
+async function job(label,fn){if(busy)return;if(!ready){status('PDF libraries are not ready. Reload if loading failed.');return;}setBusy(true);cancelled=false;try{status(label,0);await fn();check();status('Done. Review the page workspace and export when ready.',100);}catch(e){status(err(e),0);}finally{setBusy(false);}}
 $('cancel').onclick=()=>{cancelled=true;status('Cancelling after current operation…');};
 function tab(id){for(const b of document.querySelectorAll('[data-tab]')){const on=b.dataset.tab===id;b.setAttribute('aria-selected',String(on));$(b.dataset.tab).hidden=!on;}}
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>tab(b.dataset.tab);
@@ -56,7 +56,7 @@ function percent(id){return Math.max(0,Math.min(95,Number($(id).value)||0))/100;
 $('cropApply').onclick=()=>{const l=percent('cropL'),r=percent('cropR'),t=percent('cropT'),b=percent('cropB');if(l+r>=.99||t+b>=.99){status('Crop leaves no visible area.');return;}modify(p=>({...p,crop:[l,t,1-r,1-b]}));};
 $('autoCrop').onclick=()=>modify(p=>({...p,crop:p.meta.bounds||[0,0,1,1]}));$('resetCrop').onclick=()=>modify(p=>({...p,crop:[0,0,1,1]}));
 $('gutter').oninput=()=>{$('gutterValue').textContent=$('gutter').value+'%';};$('splitScan').onclick=()=>{if(!selectedPages().length)return;const q=+$('gutter').value/100,rtl=$('rtl').checked;change(()=>{const ids=[];pages=pages.flatMap(p=>{if(!selected.has(p.id)||p.kind==='toc'||p.kind==='index')return [p];const [l,t,r,b]=p.crop,g=l+(r-l)*q;const a={...p,crop:[l,t,g,b]},z={...p,id:uid(),aliases:[],crop:[g,t,r,b]};ids.push(a.id,z.id);return rtl?[{...z,id:a.id,aliases:a.aliases},{...a,id:z.id,aliases:[]}]:[a,z];});selected=new Set(ids);});};
-async function preview(){let p;try{p=selectedOne();}catch(e){status(err(e));return;}const seq=++previewSerial;$('previewBox').hidden=false;$('previewNote').textContent='Rendering preview…';try{const c=await pageCanvas(p,sources,1500);if(seq!==previewSerial)return;const out=$('previewCanvas');out.width=c.width;out.height=c.height;out.getContext('2d').drawImage(c,0,0);c.width=0;$('previewNote').textContent='Page '+(pages.indexOf(p)+1)+' · '+size(p).map(Math.round).join(' × ')+' pt. Crop is visual, not secure redaction.';}catch(e){$('previewNote').textContent=err(e);}}
+async function preview(){let p;try{p=selectedOne();}catch(e){status(err(e));return;}const seq=++previewSerial;$('previewBox').hidden=false;$('previewNote').textContent='Rendering preview…';try{const c=await pageCanvas(p,sources,1500);if(seq!==previewSerial){c.width=0;return;}const out=$('previewCanvas');out.width=c.width;out.height=c.height;out.getContext('2d').drawImage(c,0,0);c.width=0;$('previewNote').textContent='Page '+(pages.indexOf(p)+1)+' · '+size(p).map(Math.round).join(' × ')+' pt. Crop is visual, not secure redaction.';}catch(e){$('previewNote').textContent=err(e);}}
 $('preview').onclick=preview;
 const guidance={manual:'Enter start pages: 1, 5, 10.',bookmark:'Uses imported or manually created top-level bookmarks.',dimensions:'Starts a part whenever displayed page dimensions change.',blank:'Starts a part on each blank separator (threshold from cleanup settings).',heading:'Matches large heading text; optional case-insensitive regular expression in rule value.',invoice:'Recognises invoice headings / invoice number; optional custom regular expression.',account:'Extracts account number via first capture group; optional custom regex.',chapter:'Recognises chapter or part title near top; optional custom regex.',reset:'Detects printed page number decreasing or resetting to 1.',header:'Compares running headers; optional regular expression removes variable text before comparing.',qr:'Decodes QR codes locally; optional substring to match decoded contents.',orientation:'Starts a new part when portrait/landscape orientation changes.',phrase:'Case-insensitive phrase in searchable or OCR text.',colour:'Detects strongly coloured separator pages; optional red, green, blue, yellow or #RRGGBB.',cover:'Suggests sparse cover/title pages with large heading or scan-like artwork; optional title regex.',field:'Exact or partial form-field name; splits when its value changes.',logo:'Select a reference page number (default 1). Compares top-quarter image fingerprints; visually confirm results.'};
 $('rule').onchange=()=>{$('ruleHelp').textContent=guidance[$('rule').value];};$('rule').onchange();
@@ -65,17 +65,17 @@ function norm(s){return String(s||'').trim().replace(/\s+/g,' ').toLowerCase();}
 function threshold(id,def,min,max){const x=Number($(id).value);return Number.isFinite(x)?Math.max(min,Math.min(max,x)):def;}
 function headings(p){return [...(p.meta.headings||[]),...(p.meta.ocrHeadings||[])];}
 function header(p){return p.meta.header||p.meta.ocrHeader||'';}function footer(p){return p.meta.footer||p.meta.ocrFooter||'';}
-function blank(p){return Number.isFinite(p.meta.ink)&&p.meta.ink<=threshold('blankThreshold',.25,0,50);}
+function blank(p,meta=p.meta){return Number.isFinite(meta.ink)&&meta.ink<=threshold('blankThreshold',.25,0,50);}
 function colorMatches(p,value){if((p.meta.saturation||0)<35)return false;if(!value)return true;const named={red:'#ff0000',green:'#00aa00',blue:'#0000ff',yellow:'#ffff00'};const v=named[value.toLowerCase()]||value;if(!/^#[0-9a-f]{6}$/i.test(v))throw Error('Use a colour name or #RRGGBB.');const a=[1,3,5].map(i=>parseInt(v.slice(i,i+2),16)),b=p.meta.rgb||[255,255,255];const n=x=>{const m=Math.min(...x),d=Math.max(...x)-m||1;return x.map(v=>(v-m)/d);};return difference(n(a),n(b))<.3;}
 async function boundaryDetect(){const rule=$('rule').value,value=$('ruleValue').value.trim();await job('Detecting boundaries…',async()=>{if(!pages.length)return;if($('ocrMissing').checked&&['heading','invoice','account','chapter','reset','header','phrase','cover'].includes(rule))await ocrPages(pages,sources,$('language').value.trim()||'eng',control('Recognising scan text'));
  const out=[{id:pages[0].id,title:'Start of document'}],seen=new Set([pages[0].id]);const add=(p,t)=>{if(!seen.has(p.id)){seen.add(p.id);out.push({id:p.id,title:t});}else if(p===pages[0])out[0].title=t;};let prior=null;
  const rx=['heading','invoice','account','chapter','header','cover'].includes(rule)&&value?regex(value,''):null;
  if(rule==='manual'){for(const n of parseRange(value||$('starts').value))add(pages[n-1],'Manual boundary');}
  else if(rule==='bookmark'){for(const b of bookmarks)if(b.level===0){const p=pages.find(p=>p.id===b.target);if(p)add(p,b.title);}}
- else for(let i=0;i<pages.length;i++){check();status('Detecting '+rule+' — page '+(i+1),100*(i+1)/pages.length);const p=pages[i],text=pageText(p),h=headings(p),s=size(p);let hit=false,title='',current=null;
+ else for(let i=0;i<pages.length;i++){check();status('Detecting '+rule+' — page '+(i+1),100*(i+1)/pages.length);const p=pages[i],text=pageText(p),h=headings(p),s=size(p),meta=['blank','colour','cover','logo'].includes(rule)?await visualFacts(p,sources):p.meta;let hit=false,title='',current=null;
  switch(rule){
  case 'dimensions':current=s.map(n=>Math.round(n)).join(' × ');hit=prior!==null&&current!==prior;title='Page size '+current;break;
- case 'blank':hit=blank(p);title='Blank separator';break;
+ case 'blank':hit=blank(p,meta);title='Blank separator';break;
  case 'heading':{const x=h.find(t=>t.size>=threshold('headingSize',18,1,500)&&(!rx||rx.test(t.text)));hit=!!x;title=x?.text||'';break;}
  case 'invoice':{const x=(rx||/^\s*(?:tax\s+)?invoice\b|\binvoice\s*(?:no\.?|number|#)\s*[:#]?\s*[\w/-]+/i).exec([header(p),...h.map(x=>x.text),text.slice(0,400)].join(' '));const inv=text.match(/\binvoice\s*(?:no\.?|number|#)\s*[:#]?\s*([\w/-]+)/i);current=inv?.[1]||null;hit=!!x&&(!current||current!==prior);title=inv?'Invoice '+inv[1]:'Invoice heading';break;}
  case 'account':{const x=(rx||/\b(?:account|a\/c)\s*(?:no\.?|number|#)?\s*[:#]?\s*([A-Z0-9][A-Z0-9 -]{2,25})/i).exec(text);current=x?norm(x[1]||x[0]):null;hit=current!==null&&prior!==null&&current!==prior;title='Account '+current;break;}
@@ -85,10 +85,10 @@ async function boundaryDetect(){const rule=$('rule').value,value=$('ruleValue').
  case 'qr':{const x=await readQR(p,sources);hit=!!x&&(!value||x.toLowerCase().includes(value.toLowerCase()));title='QR: '+x.slice(0,120);break;}
  case 'orientation':current=s[0]>s[1]?'Landscape':'Portrait';hit=prior!==null&&current!==prior;title=current;break;
  case 'phrase':if(!value)throw Error('Enter a phrase.');hit=text.toLowerCase().includes(value.toLowerCase());title='Phrase: '+value;break;
- case 'colour':hit=colorMatches(p,value);title='Colour divider';break;
- case 'cover':{const large=h.some(t=>t.size>=threshold('headingSize',18,1,500));hit=rx?rx.test(text):(/\b(?:cover|title page|report|file no\.?|case file)\b/i.test(text.slice(0,250))||((large||!p.meta.selectable&&p.meta.ink>4)&&text.trim().length<220&&p.meta.ink<65));title=h[0]?.text||'Possible scanned cover';break;}
+ case 'colour':hit=colorMatches({...p,meta},value);title='Colour divider';break;
+ case 'cover':{const large=h.some(t=>t.size>=threshold('headingSize',18,1,500));hit=rx?rx.test(text):(/\b(?:cover|title page|report|file no\.?|case file)\b/i.test(text.slice(0,250))||((large||!p.meta.selectable&&meta.ink>4)&&text.trim().length<220&&meta.ink<65));title=h[0]?.text||'Possible scanned cover';break;}
  case 'field':{if(!value)throw Error('Enter a form-field name.');const k=Object.keys(p.meta.fields||{}).find(k=>k.toLowerCase().includes(value.toLowerCase()));current=k===undefined?null:p.meta.fields[k];hit=current!==null&&prior!==null&&current!==prior;title=value+': '+current;break;}
- case 'logo':{const ref=pages[Math.max(0,(Number(value)||1)-1)];if(!ref)throw Error('Reference page not found.');if(!ref.meta.logo||ref.meta.logo.every(x=>x>245))throw Error('Reference top quarter has no detectable artwork.');hit=difference(ref.meta.logo,p.meta.logo)<6;title='Matching top-quarter logo';break;}
+ case 'logo':{const ref=pages[Math.max(0,(Number(value)||1)-1)];if(!ref)throw Error('Reference page not found.');const refMeta=await visualFacts(ref,sources);if(!refMeta.logo||refMeta.logo.every(x=>x>245))throw Error('Reference top quarter has no detectable artwork.');hit=difference(refMeta.logo,meta.logo)<6;title='Matching top-quarter logo';break;}
  }if(hit)add(p,title||'Suggested boundary');if(current!==null&&current!=='')prior=current;await pause();}
  check();save();starts=out;rangeList();});}
 $('detect').onclick=boundaryDetect;
@@ -100,23 +100,23 @@ async function pdfExport(list,name){await job('Creating PDF…',async()=>{const 
 $('splitZip').onclick=()=>job('Creating split PDFs…',async()=>{const ranges=rangeList(),zip=new Zip();for(let i=0;i<ranges.length;i++){check();const a=ranges[i].n-1,b=ranges[i+1]?ranges[i+1].n-1:pages.length;const bytes=await makePDF(pages.slice(a,b),sources,bookmarks,control('Part '+(i+1)+' page'));zip.file('part-'+String(i+1).padStart(3,'0')+'.pdf',bytes);}check();const bytes=await zip.generateAsync({type:'uint8array'});check();download(bytes,outName().replace(/\.pdf$/i,'')+'-parts.zip','application/zip');});
 function matchList(){return pages.filter(p=>matches.has(p.id));}
 $('find').onclick=()=>job('Finding matching pages…',async()=>{const condition=$('condition').value,q=$('query').value.trim(),found=new Set(),old=[];if($('searchOCR').checked&&['search','footer'].includes(condition))await ocrPages(pages,sources,$('language').value.trim()||'eng',control('OCR'));const marked=new Set(bookmarks.map(b=>b.target));
- for(let i=0;i<pages.length;i++){check();const p=pages[i],a=p.meta.ann||[],s=size(p);let yes=false;switch(condition){
- case 'blank':yes=blank(p);break;
- case 'duplicate':yes=!blank(p)&&old.some(x=>Math.abs(x.ratio-s[0]/s[1])<.02&&difference(x.gray,p.meta.gray)<=threshold('duplicateTolerance',2,0,30));if(!blank(p)&&p.meta.gray)old.push({ratio:s[0]/s[1],gray:p.meta.gray});break;
+ for(let i=0;i<pages.length;i++){check();const p=pages[i],a=p.meta.ann||[],s=size(p),meta=['blank','duplicate','colour','handwriting'].includes(condition)?await visualFacts(p,sources):p.meta;let yes=false;switch(condition){
+ case 'blank':yes=blank(p,meta);break;
+ case 'duplicate':yes=!blank(p,meta)&&old.some(x=>Math.abs(x.ratio-s[0]/s[1])<.02&&difference(x.gray,meta.gray)<=threshold('duplicateTolerance',2,0,30));if(!blank(p,meta)&&meta.gray)old.push({ratio:s[0]/s[1],gray:meta.gray});break;
  case 'landscape':yes=s[0]>s[1];break;
  case 'oversized':yes=Math.max(...s)>threshold('oversize',842,1,100000);break;
  case 'comments':yes=a.some(x=>x.contents||['Text','FreeText','Popup'].includes(x.subtype));break;
  case 'notext':yes=!p.meta.selectable;break;
- case 'colour':yes=(p.meta.colour||0)>.1;break;
+ case 'colour':yes=(meta.colour||0)>.1;break;
  case 'search':if(!q)throw Error('Enter text to search.');yes=pageText(p).toLowerCase().includes(q.toLowerCase());break;
  case 'annotated':yes=a.length>0;break;
  case 'unfilled':yes=a.some(x=>x.fieldType&&(x.fieldValue===null||x.fieldValue===undefined||x.fieldValue===''||x.fieldValue==='Off'||Array.isArray(x.fieldValue)&&!x.fieldValue.length));break;
  case 'external':yes=a.some(x=>!!x.url);break;
  case 'attachment':yes=a.some(x=>x.file||x.subtype==='FileAttachment');break;
  case 'unbookmarked':yes=!marked.has(p.id);break;
- case 'handwriting':yes=a.some(x=>x.subtype==='Ink'||x.subtype==='FreeText'&&/handwrit/i.test(x.contents));break;
+ case 'handwriting':yes=a.some(x=>x.subtype==='Ink'||x.subtype==='FreeText'&&/handwrit/i.test(x.contents))||(!p.meta.selectable&&(meta.pen||0)>.08&&(meta.pen||0)<8&&(meta.colour||0)<10);break;
  case 'footer':yes=q?!footer(p).toLowerCase().includes(q.toLowerCase()):!footer(p).trim();break;
- }if(yes)found.add(p.id);if(i%25===0){status('Checking page '+(i+1),100*(i+1)/pages.length);await pause();}}check();save();matches=found;matchCondition=$('condition').selectedOptions[0].textContent;selected=new Set(found);});
+ }if(yes)found.add(p.id);if(i%25===0){status('Checking page '+(i+1),100*(i+1)/pages.length);await pause();}}check();save();matches=found;matchCondition=$('condition').selectedOptions[0].textContent+(condition==='handwriting'?' (ink annotations or possible coloured pen marks)':condition==='duplicate'?' (visual similarity)':'');selected=new Set(found);});
 $('extractMatches').onclick=()=>pdfExport(matchList(),'matching-pages.pdf');$('moveMatches').onclick=()=>change(()=>{pages=pages.filter(p=>!matches.has(p.id)).concat(matchList());});$('stampMatches').onclick=()=>change(()=>{pages=pages.map(p=>matches.has(p.id)?{...p,stamps:[...p.stamps,'REVIEW: '+matchCondition]}:p);});$('hideMatches').onclick=()=>change(()=>{pages=pages.map(p=>matches.has(p.id)?{...p,hidden:!p.hidden}:p);});
 function generated(kind,entries){const out=[];for(let i=0;i<entries.length;i+=30)out.push({...blankPage(),kind,entries:entries.slice(i,i+30)});return out;}
 $('indexMatches').onclick=()=>{const list=matchList();if(!list.length){status('Find matching pages first.');return;}const entries=list.map(p=>({title:'Page '+(pages.indexOf(p)+1)+' — '+matchCondition,target:p.id,level:0}));pdfExport([...generated('index',entries),...pages],'linked-page-index.pdf');};
