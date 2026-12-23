@@ -16,7 +16,7 @@ export const speechCSS="\n.fb-tts{padding:10px 14px;background:var(--fb-ui);bord
 
 export const cleanPageCSS="\n/* Clean source pages: generated labels are optional; reader actions stay off paper. */\n.fb-page-header{flex:0 0 auto;padding:7px 10px 4px;font-size:12px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;color:var(--fb-ink)}\n.fb-page-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;align-items:center;background:var(--fb-ui);border-top:1px solid var(--fb-rule);padding:6px 10px;flex:0 0 auto}\n.fb-page-action-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap}\n.fb-page-action-group>span{font-size:12px;color:var(--fb-text);opacity:.8}\n.fb-page-action-group button{font-size:12px;min-height:30px;padding:5px 8px}\n.fb-page-actions:empty{display:none}\n.fb-page .fb-footer:empty{display:none}\n.fb-page.fb-speaking{outline:2px solid var(--fb-accent);outline-offset:-2px}\n";
 
-export const navigationCSS="\n/* Full-size reading and mouse-driven page-edge grabbing. */\n.fb-reader .fb-stage{min-width:0;max-width:none}\n.fb-stage.fb-edge-dragging,.fb-stage.fb-edge-dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}\n.fb-stage.fb-edge-dragging{touch-action:none}\n.fb-reader:fullscreen,.fb-reader.fb-fullscreen-fallback{box-sizing:border-box!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;overflow:hidden!important}\n.fb-reader:fullscreen .fb-stage,.fb-reader.fb-fullscreen-fallback .fb-stage{flex:1 1 0%!important;max-height:none!important;max-width:none!important;width:100%!important;min-height:0!important;padding:8px 12px 16px!important;display:block!important;overflow:auto!important}\n.fb-reader:fullscreen .fb-top,.fb-reader.fb-fullscreen-fallback .fb-top{padding:6px 10px;gap:5px}\n.fb-reader:fullscreen .fb-bottom,.fb-reader.fb-fullscreen-fallback .fb-bottom{padding:5px 8px;gap:4px}\n.fb-reader:fullscreen .fb-tools,.fb-reader.fb-fullscreen-fallback .fb-tools{gap:4px}\n.fb-reader:fullscreen .fb-tools button,.fb-reader.fb-fullscreen-fallback .fb-tools button{min-height:29px;padding:5px 8px;font-size:12px}\n.fb-reader:fullscreen .fb-page-actions,.fb-reader.fb-fullscreen-fallback .fb-page-actions{padding:3px 8px;gap:4px 12px}\n.fb-reader:fullscreen .fb-page-actions button,.fb-reader.fb-fullscreen-fallback .fb-page-actions button{min-height:24px;padding:3px 6px}\n.fb-reader:fullscreen .fb-title,.fb-reader.fb-fullscreen-fallback .fb-title{font-size:14px}\n.fb-reader:fullscreen .fb-sub,.fb-reader.fb-fullscreen-fallback .fb-sub{display:none}\n.fb-reader:fullscreen .fb-tts,.fb-reader.fb-fullscreen-fallback .fb-tts{max-height:22vh;padding:5px 8px;gap:4px}\n.fb-reader:fullscreen .fb-book,.fb-reader.fb-fullscreen-fallback .fb-book{max-width:none!important;flex:none}\n.fb-reader:fullscreen .fb-stage.fb-fit-width .fb-book,.fb-reader.fb-fullscreen-fallback .fb-stage.fb-fit-width .fb-book{margin-top:0!important}\n/* Native element fullscreen: reserve both edge gutters and keep the moving fold inside a stable scrollport. */\n.fb-reader:fullscreen .fb-stage,.fb-reader.fb-fullscreen-fallback .fb-stage{box-sizing:border-box!important;scrollbar-gutter:stable both-edges;overscroll-behavior:contain;padding-left:clamp(16px,2vw,28px)!important;padding-right:clamp(16px,2vw,28px)!important}\n.fb-reader:fullscreen .fb-stage.fb-full-fit,.fb-reader.fb-fullscreen-fallback .fb-stage.fb-full-fit{overflow-x:hidden!important}\n.fb-reader:fullscreen .fb-turn-scene,.fb-reader.fb-fullscreen-fallback .fb-turn-scene{overflow:hidden;overflow:clip;overflow-clip-margin:0}\n.fb-reader .fb-edge-rail{display:none}\n.fb-reader:fullscreen .fb-stage.fb-hand .fb-edge-rail,.fb-reader.fb-fullscreen-fallback .fb-stage.fb-hand .fb-edge-rail{display:block;position:absolute;top:0;bottom:0;width:clamp(18px,4%,36px);z-index:3;cursor:grab;touch-action:none;background:transparent;user-select:none;-webkit-user-select:none}\n.fb-edge-rail[data-side=left]{left:0}.fb-edge-rail[data-side=right]{right:0}\n.fb-turning .fb-edge-rail{pointer-events:none}\n";
+export const navigationCSS="\n/* Full-size reading and mouse-driven page-edge grabbing. */\n.fb-reader .fb-stage{min-width:0;max-width:none}\n.fb-stage.fb-edge-dragging,.fb-stage.fb-edge-dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}\n.fb-stage.fb-edge-dragging{touch-action:none}\n.fb-reader:fullscreen,.fb-reader.fb-fullscreen-fallback{box-sizing:border-box!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;overflow:hidden!important}\n.fb-reader:fullscreen .fb-stage,.fb-reader.fb-fullscreen-fallback .fb-stage{flex:1 1 0%!important;max-height:none!important;max-width:none!important;width:100%!important;min-height:0!important;padding:8px 12px 16px!important;display:block!important;overflow:auto!important}\n.fb-reader:fullscreen .fb-top,.fb-reader.fb-fullscreen-fallback .fb-top{padding:6px 10px;gap:5px}\n.fb-reader:fullscreen .fb-bottom,.fb-reader.fb-fullscreen-fallback .fb-bottom{padding:5px 8px;gap:4px}\n.fb-reader:fullscreen .fb-tools,.fb-reader.fb-fullscreen-fallback .fb-tools{gap:4px}\n.fb-reader:fullscreen .fb-tools button,.fb-reader.fb-fullscreen-fallback .fb-tools button{min-height:29px;padding:5px 8px;font-size:12px}\n.fb-reader:fullscreen .fb-page-actions,.fb-reader.fb-fullscreen-fallback .fb-page-actions{padding:3px 8px;gap:4px 12px}\n.fb-reader:fullscreen .fb-page-actions button,.fb-reader.fb-fullscreen-fallback .fb-page-actions button{min-height:24px;padding:3px 6px}\n.fb-reader:fullscreen .fb-title,.fb-reader.fb-fullscreen-fallback .fb-title{font-size:14px}\n.fb-reader:fullscreen .fb-sub,.fb-reader.fb-fullscreen-fallback .fb-sub{display:none}\n.fb-reader:fullscreen .fb-tts,.fb-reader.fb-fullscreen-fallback .fb-tts{max-height:22vh;padding:5px 8px;gap:4px}\n.fb-reader:fullscreen .fb-book,.fb-reader.fb-fullscreen-fallback .fb-book{max-width:none!important;flex:none}\n.fb-reader:fullscreen .fb-stage.fb-fit-width .fb-book,.fb-reader.fb-fullscreen-fallback .fb-stage.fb-fit-width .fb-book{margin-top:0!important}\n/* Native element fullscreen: reserve both edge gutters and keep the moving fold inside a stable scrollport. */\n.fb-reader:fullscreen .fb-stage,.fb-reader.fb-fullscreen-fallback .fb-stage{box-sizing:border-box!important;scrollbar-gutter:stable both-edges;overscroll-behavior:contain;padding-left:clamp(16px,2vw,28px)!important;padding-right:clamp(16px,2vw,28px)!important}\n.fb-reader:fullscreen .fb-stage.fb-full-fit,.fb-reader.fb-fullscreen-fallback .fb-stage.fb-full-fit{overflow-x:hidden!important}\n.fb-reader:fullscreen .fb-turn-scene,.fb-reader.fb-fullscreen-fallback .fb-turn-scene{overflow:hidden;overflow:clip;overflow-clip-margin:0}\n.fb-reader .fb-edge-rail{display:none}\n.fb-reader:fullscreen .fb-stage.fb-hand .fb-edge-rail,.fb-reader.fb-fullscreen-fallback .fb-stage.fb-hand .fb-edge-rail{display:block;position:absolute;top:0;bottom:0;width:clamp(18px,4%,36px);z-index:3;cursor:grab;touch-action:none;background:transparent;user-select:none;-webkit-user-select:none}\n.fb-edge-rail[data-side=left]{left:0}.fb-edge-rail[data-side=right]{right:0}\n.fb-turning .fb-edge-rail{pointer-events:none}\n.fb-reader:fullscreen .fb-stage.fb-full-fit.fb-fit-width,.fb-reader.fb-fullscreen-fallback .fb-stage.fb-full-fit.fb-fit-width{overflow-x:hidden!important;overflow-y:scroll!important;contain:layout paint}\n.fb-reader .fb-turn-viewport{position:fixed;z-index:50;overflow:hidden;overflow:clip;contain:strict;isolation:isolate;pointer-events:none;user-select:none}\n.fb-reader .fb-turn-viewport>.fb-turn-scene{position:absolute;inset:auto;overflow:hidden;overflow:clip;overflow-clip-margin:0;contain:strict}\n";
 
 export const wordSpeechCSS="\n.fb-bottom .fb-tts-stop{color:#b42318;border-color:#b42318;font-weight:700}\n.fb-bottom .fb-tts-stop:not(:disabled):hover{background:#b42318;color:white}\n.fb-bottom .fb-tts-stop:disabled{color:var(--fb-text);border-color:var(--fb-rule);opacity:.55}\n.fb-word{display:inline;white-space:inherit;border-radius:2px}\n.fb-pdf-text .fb-word{position:static!important;display:inline!important;font:inherit!important;white-space:inherit;transform:none!important;letter-spacing:inherit;word-spacing:inherit;line-height:inherit}\n.fb-stage.fb-reading .fb-pdf-text{pointer-events:auto!important;user-select:none}\n.fb-stage.fb-reading .fb-word{cursor:pointer!important}\n.fb-stage .fb-word.fb-word-active{background:#ffe66b;color:inherit;box-shadow:0 0 0 1px #e5a600;border-radius:2px}\n.fb-stage .fb-pdf-text .fb-word.fb-word-active{background:rgba(255,210,0,.48)!important;color:transparent!important;box-shadow:0 0 0 1px rgba(222,151,0,.9)}\n.fb-stage.fb-reading .fb-page.fb-speaking{outline:1px solid var(--fb-accent)}\n.fb-tts .fb-tts-sync{font-size:12px;max-width:min(240px,75vw)}\n\n.fb-reader .fb-corner.fb-corner-top{top:0;bottom:auto}.fb-reader .fb-corner.fb-corner-top.fb-corner-right{transform:scaleY(-1)}.fb-reader .fb-corner.fb-corner-top.fb-corner-left{transform:scale(-1,-1)}\n";
 
@@ -79,7 +79,7 @@ export function mountReader(host,book,initialIndex=0,onInspectEnd=()=>{}){
   syncPages(group);
  }
  function syncPages(group){
-  stage.classList.toggle('fb-turnable',zoom<=1&&stage.scrollWidth<=stage.clientWidth+2);
+  stage.classList.toggle('fb-turnable',zoom<=1&&(isFull()&&fitWidth||stage.scrollWidth<=stage.clientWidth+2));
   jump.value=index+1;slider.value=index+1;
   const lastIndex=showingDouble?Math.min(index+1,pages.length-1):index;
   total.textContent='/ '+pages.length;
@@ -194,6 +194,8 @@ export function mountReader(host,book,initialIndex=0,onInspectEnd=()=>{}){
  function motionOff(){
   return clamp(s.duration,0,1600,700)===0||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  }
+ function positionTurnViewport(viewport,scene){const a=stage.getBoundingClientRect(),b=spread.getBoundingClientRect(),left=a.left+stage.clientLeft,top=a.top+stage.clientTop;Object.assign(viewport.style,{left:left+'px',top:top+'px',width:stage.clientWidth+'px',height:stage.clientHeight+'px'});Object.assign(scene.style,{left:b.left-left+'px',top:b.top-top+'px',width:b.width+'px',height:b.height+'px'});}
+ function followTurnScroll(){if(turn?.viewport)positionTurnViewport(turn.viewport,turn.scene);}
  function beginTurn(target,dir,grabY=pathHeight(target)){
   if(!pages.length||target===index||motionOff())return false;
   try{
@@ -205,7 +207,10 @@ export function mountReader(host,book,initialIndex=0,onInspectEnd=()=>{}){
   const hinge=showingDouble?w:sign>0?0:w,group=pageGroup(target);
   // Keep the original DOM (including scroll, selection and playing
   // media) in place until commit. Only build the two incoming pages.
-  const scene=el(spread,'div',undefined,'fb-turn-scene');
+  const detached=isFull()&&fitWidth&&zoom<=1;
+  const viewport=detached?el(root,'div',undefined,'fb-turn-viewport'):null;
+  const scene=el(viewport||spread,'div',undefined,'fb-turn-scene');
+  if(viewport){viewport.setAttribute('aria-hidden','true');viewport.inert=true;positionTurnViewport(viewport,scene);}
   scene.setAttribute('aria-hidden','true');scene.inert=true;
   const reveal=el(scene,'div',undefined,'fb-reveal');
   const cast=el(scene,'div',undefined,'fb-cast');
@@ -216,11 +221,11 @@ export function mountReader(host,book,initialIndex=0,onInspectEnd=()=>{}){
   const incoming=group.map((i,j)=>makePage(i===null?null:pages[i],i,pageClass(j),j===side?reveal:flap,w,true));
   const shade=el(reveal,'div',undefined,'fb-fold-light'),gloss=el(flap,'div',undefined,'fb-fold-light');
   spread.classList.add('fb-turning');
-  turn={scene,reveal,flap,cast,shade,gloss,incoming,group,target,sign,w,h,hinge,grabY,
+  turn={scene,viewport,reveal,flap,cast,shade,gloss,incoming,group,target,sign,w,h,hinge,grabY,
         paper:paperSettings(),progress:0,slope:0,raf:0,commit:false};
   drawTurn(turn,0);
   return true;
-  }catch(error){if(turn){turn.commit=false;finishTurn();}spread.querySelector(':scope > .fb-turn-scene')?.remove();spread.classList.remove('fb-turning');console.warn('Page-turn animation unavailable; using direct navigation.',error);return false;}
+  }catch(error){if(turn){turn.commit=false;finishTurn();}spread.querySelector(':scope > .fb-turn-scene')?.remove();root.querySelector(':scope > .fb-turn-viewport')?.remove();spread.classList.remove('fb-turning');console.warn('Page-turn animation unavailable; using direct navigation.',error);return false;}
  }
  // The editor can hold the actual fold at a chosen point for tuning.
  // This position is temporary and never enters book settings.
@@ -250,6 +255,7 @@ export function mountReader(host,book,initialIndex=0,onInspectEnd=()=>{}){
    spread.replaceChildren(...v.incoming);for(const sheet of v.incoming){sheet._restoreTurnImage?.();}
    syncPages(v.group);
   }else v.scene.remove();
+  v.viewport?.remove();
   flushDeferredResize();
  }
  function animateTurn(to,velocity=0){
@@ -408,6 +414,7 @@ export function mountReader(host,book,initialIndex=0,onInspectEnd=()=>{}){
  }
  function movePan(e){
   if(!pan||e.pointerId!==pan.id)return;
+  if(e.pointerType==='mouse'&&e.buttons===0){endPan({type:'pointerup',pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY});return;}
   updateDrag(pan,e.clientX,e.clientY,performance.now());
   if(e.cancelable&&(!pan.touch||pan.mode==='pull'))e.preventDefault();
  }
@@ -441,7 +448,9 @@ export function mountReader(host,book,initialIndex=0,onInspectEnd=()=>{}){
  function stopDrag(e){if(handMode||pan)e.preventDefault();}
  stage.addEventListener('wheel',wheelPages,{passive:false,capture:true});
  stage.addEventListener('pointerdown',startPan,{capture:true});
- stage.addEventListener('lostpointercapture',endPan);
+ // Window capture listeners still receive release events if fullscreen temporarily loses stage capture.
+ stage.addEventListener('lostpointercapture',e=>{if(pan&&e.pointerId===pan.id&&e.pointerType!=='mouse')endPan(e);});
+ stage.addEventListener('scroll',followTurnScroll,{passive:true});
  stage.addEventListener('dragstart',stopDrag);
  window.addEventListener('pointermove',movePan,{passive:false,capture:true});
  window.addEventListener('pointerup',endPan,true);
