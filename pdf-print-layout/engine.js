@@ -36,18 +36,18 @@ function labelValue(l,p,settings,sources){const source=sources.get(p.source),i=p
  if(!value){const defaults={number:'{number}',chapter:'{chapter}',source:'{source}',title:'{title}',date:'{date}',section:'{section}'};value=defaults[l.type]||'';}
  if(l.type==='number'&&!n)return '';return String(value).replace(/\{(page|total|number|source|title|chapter|section|date|sourcePage)\}/g,(_,key)=>String(tokens[key]??'')).trim();}
 // Diagonal text follows the actual page aspect ratio, not a fixed 45-degree angle.
-export function diagonalGeometry(position,w,h,inset,unitWidth,unitHeight,size,auto){
+export function diagonalGeometry(position,w,h,inset,unitWidth,unitHeight,size,auto,unitDescent=0){
  const m=Math.min(Math.max(2,inset),Math.min(w,h)/4),dx=w-2*m,dy=h-2*m;
  const sx=position==='diag-br-tl'||position==='diag-tr-bl'?-1:1,sy=position==='diag-bl-tr'||position==='diag-br-tl'?1:-1;
  const angle=Math.atan2(sy*dy,sx*dx),c=Math.cos(angle),q=Math.sin(angle);
  const max=Math.min(dx/(Math.abs(c)*unitWidth+Math.abs(q)*unitHeight),dy/(Math.abs(q)*unitWidth+Math.abs(c)*unitHeight));
  const fs=auto?max:Math.min(size,max),tw=unitWidth*fs,th=unitHeight*fs;
  const bw=Math.abs(c)*tw+Math.abs(q)*th,bh=Math.abs(q)*tw+Math.abs(c)*th;
- return {size:fs,angle:angle*180/Math.PI,x:w/2-c*tw/2+q*th/2,y:h/2-q*tw/2-c*th/2,box:{x:(w-bw)/2,y:(h-bh)/2,w:bw,h:bh}};
+ return {size:fs,angle:angle*180/Math.PI,x:w/2-c*tw/2+q*(th/2-unitDescent*fs),y:h/2-q*tw/2-c*(th/2-unitDescent*fs),box:{x:(w-bw)/2,y:(h-bh)/2,w:bw,h:bh}};
 }
 function layoutLabels(p,settings,sources,font,mask,art,w,h,report){const placed=[],inset=settings.inset,band=Math.min(settings.band,h/2),avail=w-2*inset;if(avail<=0&&settings.labels.some(l=>l.enabled&&!l.position.startsWith('diag-')))throw Error('Header/footer inset is wider than the page.');for(const l of settings.labels){if(!l.enabled)continue;const log=(result,detail)=>report.push({page:p.logical,label:l.name,result,detail});if(l.suppress&&settings.titles.includes(p.logical)){log('Suppressed','Title page');continue;}const raw=labelValue(l,p,settings,sources);if(!raw){log('Suppressed','No value or front matter excluded');continue;}const clean=encodable(font,raw),text=clean.text;if(l.position.startsWith('diag-')){
  let pos=l.position;if(l.mirror&&p.logical%2===0)pos=({'diag-br-tl':'diag-bl-tr','diag-bl-tr':'diag-br-tl','diag-tl-br':'diag-tr-bl','diag-tr-bl':'diag-tl-br'})[pos];
- const g=diagonalGeometry(pos,w,h,inset,font.widthOfTextAtSize(text,1),font.heightAtSize(1),l.size,l.autoDiagonal);
+ const g=diagonalGeometry(pos,w,h,inset,font.widthOfTextAtSize(text,1),font.heightAtSize(1),l.size,l.autoDiagonal,Math.max(0,font.heightAtSize(1)-font.heightAtSize(1,{descender:false})));
  if(!Number.isFinite(g.size)||g.size<l.min||(!l.autoDiagonal&&!l.fit&&g.size<l.size-.01)){log('Omitted','Diagonal text cannot fit at the allowed size.');continue;}
  // Across-page confidentiality text intentionally overlays the artwork.
  placed.push({...g,type:l.type,name:l.name,text,colour:l.colour,mode:l.mode,opacity:l.opacity??.25});
@@ -55,7 +55,7 @@ function layoutLabels(p,settings,sources,font,mask,art,w,h,report){const placed=
  }let side=l.position.startsWith('header')?'header':'footer',align=l.position.split('-')[1];if(align==='inner')align=p.logical%2?'left':'right';else if(align==='outer')align=p.logical%2?'right':'left';else if(l.mirror&&p.logical%2===0)align=align==='left'?'right':align==='right'?'left':align;
  let candidate=null,first=null;const min=l.fit?Math.min(l.min,l.size):l.size;
  for(let fs=l.size;fs>=min-.01;fs-=.5){let tw=font.widthOfTextAtSize(text,fs);if(tw>avail)continue;const th=font.heightAtSize(fs),pad=1.5;const xx=align==='left'?inset:align==='right'?w-inset-tw:(w-tw)/2;const bottom=side==='header'?h-band:0,top=side==='header'?h:band;const preferred=side==='header'?h-inset-th:inset;const offsets=[0];if(l.fit)for(let delta=3;delta<=band;delta+=3)offsets.push(delta,-delta);
- for(const off of offsets){const y=preferred+off;if(y-pad<bottom||y+th+pad>top)continue;const b={x:xx-pad,y:y-pad,w:tw+pad*2,h:th+pad*2};const hit=inkCollision(mask,art,b),others=placed.some(a=>intersects(a.box,b)),item={type:l.type,name:l.name,text,size:fs,colour:l.colour,mode:l.mode,x:xx,y:y+Math.max(0,(th-fs)*.5),box:b,hit,others};if(!first)first=item;if(!hit&&!others){candidate=item;break;}}
+ for(const off of offsets){const y=preferred+off;if(y-pad<bottom||y+th+pad>top)continue;const b={x:xx-pad,y:y-pad,w:tw+pad*2,h:th+pad*2};const hit=inkCollision(mask,art,b),others=placed.some(a=>a.angle===undefined&&intersects(a.box,b)),item={type:l.type,name:l.name,text,size:fs,colour:l.colour,mode:l.mode,x:xx,y:y+Math.max(0,(th-fs)*.5),box:b,hit,others};if(!first)first=item;if(!hit&&!others){candidate=item;break;}}
  if(candidate)break;}
  if(!candidate){if(!first){log('Omitted','Text cannot fit in the available band at the allowed font size.'+(clean.changed?' Unsupported characters replaced.':''));continue;}if(settings.collisionMode==='skip'){log('Omitted','No collision-free position found.');continue;}candidate=first;log('Collision',[(first.hit?'Existing page ink':''),(first.others?'Another label':''),clean.changed?'Unsupported glyphs replaced':''].filter(Boolean).join('; ')||'No safe placement');}
  else log(candidate.size<l.size?'Fitted':'Placed',(candidate.size<l.size?'Reduced to '+candidate.size+' pt; ':'')+(clean.changed?'Unsupported glyphs replaced.':'No detected collision.'));
