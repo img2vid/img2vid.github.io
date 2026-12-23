@@ -51,6 +51,7 @@ const gridPresets={
  '36':[6,6,'row',false,'36-up'],
  '49':[7,7,'row',false,'49-up'],
  '64':[8,8,'row',false,'64-up'],
+ 'handout1':[1,1,'row',true,'1-page notes handout'],
  'handout2':[1,2,'row',true,'2-page notes handout'],
  'handout3':[1,3,'row',true,'3-page notes handout'],
  'handout4':[2,2,'row',true,'4-page notes handout'],
