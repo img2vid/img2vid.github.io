@@ -1,6 +1,8 @@
 // Add a directory only when its page is available. Paths are case-sensitive.
 // First category controls the tile colour. Search also matches every alias.
 window.toolDirectory = [
+  {path:'pdf-print-layout', name:'PDF Print Layout', type:['PDF'], icon:'convert',
+    info:'Prepare folded booklets, tiled posters, page numbers, headers and watermarks.', terms:'pdf printing print layout imposition booklet signature duplex folded saddle stitch poster tiling overlapping sheets page numbers front matter header footer mirrored margins watermark annotation bake prepress collision proof'},
   {path:'organise-pdf', name:'Organise PDF pages', type:['PDF'], icon:'convert',
     info:'Merge, split, reorder and clean PDF pages, with smart boundary detection.', terms:'organize organise pdf pages merge split reorder rearrange rotate crop extract remove duplicate blank pages interleave scans OCR bookmark contents page index invoice account chapter qr separator'},
   {path:'pdf-inspector', name:'PDF Inspector', type:['PDF'], icon:'folder',
