@@ -1,0 +1,24 @@
+name: FFmpeg source identity audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ffmpeg-licenses/verify-build.py'
+      - '**/ffmpeg-core.*'
+      - '.github/workflows/ffmpeg-source-audit.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare local files against official npm packages
+        run: python3 ffmpeg-licenses/verify-build.py > ffmpeg-package-matches.json
+      - name: Preserve match evidence, including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-package-matches
+          path: ffmpeg-package-matches.json

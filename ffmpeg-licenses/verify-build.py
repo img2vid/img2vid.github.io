@@ -8,7 +8,7 @@ import hashlib, io, json, pathlib, re, sys, tarfile, urllib.parse, urllib.reques
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PATHS = [p for p in ROOT.rglob('*') if p.is_file() and '.git' not in p.parts
-         and (p.name in {'ffmpeg.js','ffmpeg.min.js','814.ffmpeg.js','ffmpeg-core.js','ffmpeg-core.worker.js','ffmpeg-core.wasm'} or p == ROOT/'index.js')]
+         and (p.name in {'ffmpeg.js','ffmpeg.min.js','814.ffmpeg.js','ffmpeg-core.js','ffmpeg-core.worker.js','ffmpeg-core.wasm'} or (p.name == 'index.js' and b'FFmpegUtil' in p.read_bytes()[:500]))]
 def get(url):
     with urllib.request.urlopen(url, timeout=60) as response:
         return response.read()
@@ -43,8 +43,7 @@ for name in ['@ffmpeg/core-mt','@ffmpeg/core','@ffmpeg/ffmpeg','@ffmpeg/util']:
                         matches.setdefault(key,[]).append(match)
         except Exception as e:
             print(f'{name}@{v}: {e}',file=sys.stderr)
-        if all(k in matches for k in local): break
-    if all(k in matches for k in local): break
-report=[{'files':paths,'normalized_sha256':key[1],'matches':matches.get(key,[])} for key,paths in local.items()]
+
+report=[{'files':paths,'normalized_sha256':key[1],'bytes':[(ROOT/p).stat().st_size for p in paths],'matches':matches.get(key,[])} for key,paths in local.items()]
 print(json.dumps(report,indent=2))
 sys.exit(0 if all(x['matches'] for x in report) else 1)
