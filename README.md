@@ -181,3 +181,8 @@ An entirely web-based drawing and image editing tool compatible with all operati
   <sub><i>Made by Aishik Dutta</i></sub>
   <sub><b>Email: </b><a href="mailto:aishikdutta1000@gmail.com">aishikdutta1000@gmail.com</a></sub>
 </p>
+
+
+## Third-party FFmpeg licenses
+
+See [FFmpeg licenses and source information](https://img2vid.github.io/ffmpeg-licenses/) and [the third-party notice](ffmpeg-licenses/NOTICE.txt). FFmpeg and ffmpeg.wasm retain their respective licenses and copyrights. The locally distributed core requires exact corresponding-source verification; the upstream links are not a verified source archive.
