@@ -1,6 +1,8 @@
 // Add a directory only when its page is available. Paths are case-sensitive.
 // First category controls the tile colour. Search also matches every alias.
 window.toolDirectory = [
+  {path:'pdf-inspector', name:'PDF Inspector', type:['PDF'], icon:'folder',
+    info:'Inspect PDF resources, compare revisions and diagnose faulty pages.', terms:'pdf inspector inspect preflight print fonts embedded images resolution dpi links annotations crop clipping colour color spots shading blend masks overprint transparency barcode glyph page labels compare revisions folder review'},
   {path:'repair-pdf', name:'Repair PDF', type:['PDF'], icon:'convert',
     info:'Recover readable pages and attachments from damaged PDFs.', terms:'repair corrupted corrupt damaged broken truncated pdf recover salvage cross reference xref page tree stream length attachments earlier revision restore fix invalid crop duplicate scan'},
   {path:'compress-pdf', name:'Compress PDF', type:['PDF'], icon:'compress',
