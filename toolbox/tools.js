@@ -1,6 +1,8 @@
 // Add a directory only when its page is available. Paths are case-sensitive.
 // First category controls the tile colour. Search also matches every alias.
 window.toolDirectory = [
+  {path:'organise-pdf', name:'Organise PDF pages', type:['PDF'], icon:'convert',
+    info:'Merge, split, reorder and clean PDF pages, with smart boundary detection.', terms:'organize organise pdf pages merge split reorder rearrange rotate crop extract remove duplicate blank pages interleave scans OCR bookmark contents page index invoice account chapter qr separator'},
   {path:'pdf-inspector', name:'PDF Inspector', type:['PDF'], icon:'folder',
     info:'Inspect PDF resources, compare revisions and diagnose faulty pages.', terms:'pdf inspector inspect preflight print fonts embedded images resolution dpi links annotations crop clipping colour color spots shading blend masks overprint transparency barcode glyph page labels compare revisions folder review'},
   {path:'repair-pdf', name:'Repair PDF', type:['PDF'], icon:'convert',
