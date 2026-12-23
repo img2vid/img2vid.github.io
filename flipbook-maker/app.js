@@ -1,5 +1,5 @@
 import {uid,fileSize,addAsset,importFile,dataURL,blobFromDataURL,zipEngine} from './engine.js';
-import {viewerCSS,readerEnhancements,readingClarity,panCSS,selectionCSS,speechCSS,cleanPageCSS,navigationCSS,wordSpeechCSS,defaultTurnSound,mountReader,makeHTML} from './viewer.js?fold=2';
+import {viewerCSS,readerEnhancements,readingClarity,panCSS,selectionCSS,speechCSS,cleanPageCSS,navigationCSS,wordSpeechCSS,defaultTurnSound,mountReader,makeHTML} from './viewer.js?fold=3';
 const $=id=>document.getElementById(id),el=(p,t,s)=>{const e=document.createElement(t);if(s!==undefined)e.textContent=s;p.append(e);return e;},btn=(p,t,f)=>{const b=el(p,'button',t);b.type='button';b.onclick=f;return b;};
 const style=el(document.head,'style');style.textContent=viewerCSS+readerEnhancements+readingClarity+panCSS+selectionCSS+speechCSS+cleanPageCSS+navigationCSS+wordSpeechCSS;
 let recordedSound=null,soundRequest=null;let pages=[],sources=[],assets=new Map(),urls=new Map(),selected=new Set(),history=[],future=[],busy=false,cancelled=false,reader=null,coverAsset=null,dragId=null,offset=0;
