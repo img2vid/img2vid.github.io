@@ -1,6 +1,8 @@
 // Add a directory only when its page is available. Paths are case-sensitive.
 // First category controls the tile colour. Search also matches every alias.
 window.toolDirectory = [
+  {path:'repair-pdf', name:'Repair PDF', type:['PDF'], icon:'convert',
+    info:'Recover readable pages and attachments from damaged PDFs.', terms:'repair corrupted corrupt damaged broken truncated pdf recover salvage cross reference xref page tree stream length attachments earlier revision restore fix invalid crop duplicate scan'},
   {path:'compress-pdf', name:'Compress PDF', type:['PDF'], icon:'compress',
     info:'Shrink a PDF to a target size in KB or MB.', terms:'reduce file size smaller optimise optimize compressor compress pdf below under limit 100 kb 200 kb 500 kb 1 mb 2 mb 5 mb 10 mb scan shrink'},
   {path:'chromatoforge', name:'Image Editor', type:['Image'], icon:'picture',
