@@ -302,14 +302,20 @@ export function mountReader(host,book,initialIndex=0,onInspectEnd=()=>{}){
  // away from a tap, text selection, vertical scroll or zoomed pan.
  function edgeAt(e,rect){
   const c=e.target.closest('.fb-corner');
-  if(c)return Number(c.dataset.dir);
+  const available=dir=>dir<0&&!prev.disabled||dir>0&&!next.disabled?dir:0;
+  if(c)return available(Number(c.dataset.dir));
   if(!handMode&&e.target.closest('.fb-page'))return 0;
   const w=rect.width/(showingDouble?2:1);
   const corner=Math.min(e.clientY-rect.top,rect.bottom-e.clientY)<Math.min(90,rect.height*.15);
   const zone=corner?w*.26:Math.max(18,Math.min(64,w*.13));
-  const sign=e.clientX<=rect.left+zone?-1:e.clientX>=rect.right-zone?1:0;
-  const dir=rtl?-sign:sign;
-  return dir<0&&prev.disabled||dir>0&&next.disabled?0:dir;
+  // Use the visible paper edges in fit-width fullscreen, not the hidden
+  // part of a spread behind the vertical scrollbar or viewport boundary.
+  const bounds=stage.getBoundingClientRect();
+  const fit=isFull()&&zoom<=1;
+  const left=fit?Math.max(rect.left,bounds.left+stage.clientLeft):rect.left;
+  const right=fit?Math.min(rect.right,bounds.right,bounds.left+stage.clientLeft+stage.clientWidth):rect.right;
+  const sign=e.clientX<=left+zone?-1:e.clientX>=right-zone?1:0;
+  return available(rtl?-sign:sign);
  }
  function startPan(e){
   const inspecting=turn?.inspect;
@@ -317,12 +323,17 @@ export function mountReader(host,book,initialIndex=0,onInspectEnd=()=>{}){
   if(dead||pan||turn||e.defaultPrevented||e.isPrimary===false||e.button>1)return;
   if(!(e.target instanceof Element)||e.target.closest('button:not(.fb-corner),a,input,select,textarea,video,audio,[contenteditable]'))return;
   const bounds=stage.getBoundingClientRect();
-  if(e.clientX>=bounds.left+stage.clientLeft+stage.clientWidth||e.clientY>=bounds.top+stage.clientTop+stage.clientHeight)return;
+  // A real page/corner hit is valid even when fullscreen scrollbar
+  // metrics round or clip the rightmost pixels. Only reject scrollbar
+  // presses on the stage itself, never presses on the paper.
+  const pageHit=!!e.target.closest('.fb-page');
+  if(!pageHit&&!isFull()&&(e.clientX>=bounds.left+stage.clientLeft+stage.clientWidth||e.clientY>=bounds.top+stage.clientTop+stage.clientHeight))return;
+  if(!pageHit&&(e.clientX<bounds.left||e.clientX>bounds.right||e.clientY<bounds.top||e.clientY>bounds.bottom))return;
   const rect=spread.getBoundingClientRect(),body=bodyAt(e.target),touch=e.pointerType==='touch';
   if(!pages.length||!rect.width)return;
   const edge=e.button===0?edgeAt(e,rect):0;
   if(!edge&&e.button===0&&!handMode)return;
-  const fits=zoom<=1&&stage.scrollWidth<=stage.clientWidth+2&&(!body||body.scrollWidth<=body.clientWidth+2);
+  const fits=zoom<=1&&(isFull()||stage.scrollWidth<=stage.clientWidth+2)&&(!body||body.scrollWidth<=body.clientWidth+2);
   const inside=e.button===0&&handMode&&fits&&(!!e.target.closest('.fb-page')||inspecting&&e.target===spread);
   if(touch&&!edge&&!inside)return;
   const word=reading&&e.button===0?wordTarget(e.target):null;
@@ -401,7 +412,7 @@ export function mountReader(host,book,initialIndex=0,onInspectEnd=()=>{}){
  function shouldCommitDrag(d,dx,dy,vx){
   if(dx<=0||Math.abs(dy)>Math.abs(dx)*2.2||vx<-.42&&dx<d.w*.9)return false;
   const corner=Math.abs(d.grabY-.5)*2;
-  const threshold=d.w*(.37-.085*corner)*(.54+.46*d.grabX);
+  const threshold=Math.min(isFull()&&zoom<=1?Math.max(90,Math.min(190,d.w*.25)):Infinity,d.w*(.37-.085*corner)*(.54+.46*d.grabX));
   const projection=Math.min(.23*d.w,Math.max(-.18*d.w,vx*118));
   return dx>Math.min(16,d.w*.08)&&(dx+projection>=threshold||vx>.62&&dx>d.w*.07);
  }
