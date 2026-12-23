@@ -1,6 +1,8 @@
 // Add a directory only when its page is available. Paths are case-sensitive.
 // First category controls the tile colour. Search also matches every alias.
 window.toolDirectory = [
+  {path:'flipbook-maker', name:'Flipbook Maker', type:['PDF','Image','Text','Files','Video','Audio'], icon:'book',
+    info:'Turn any file into an interactive page-turning book and export it offline.', terms:'flipbook flip book maker digital book page turn animation HTML offline pdf docx pptx xlsx epub images photo album magazine catalogue catalog ebook presentation document media archive attachment'},
   {path:'pdf-print-layout', name:'PDF Print Layout', type:['PDF'], icon:'convert',
     info:'Prepare folded booklets, tiled posters, page numbers, headers and watermarks.', terms:'pdf printing print layout imposition booklet signature duplex folded saddle stitch poster tiling overlapping sheets page numbers front matter header footer mirrored margins watermark annotation bake prepress collision proof'},
   {path:'organise-pdf', name:'Organise PDF pages', type:['PDF'], icon:'convert',
