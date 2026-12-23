@@ -1,0 +1,30 @@
+main.wrap{max-width:960px}
+.intro{text-align:center;margin:48px 0 32px}.intro h1{font-size:clamp(33px,4vw,46px);font-weight:790;line-height:1.15;letter-spacing:-.05em}.intro p{margin-top:10px;font-size:17px}
+p{color:var(--muted)}h2{font-size:21px;letter-spacing:-.65px}
+form,.status{background:var(--tile);border:1px solid var(--rule);border-radius:22px;box-shadow:var(--shadow);padding:26px;display:grid;gap:20px 32px}
+form{grid-template-columns:1.1fr 1fr;align-items:stretch}
+.drop{display:flex;align-items:center;flex-direction:column;justify-content:center;min-width:0;border:2px dashed #b9aefa;border-radius:17px;background:var(--lav);cursor:pointer;text-align:center;padding:36px 21px;transition:border .15s}
+.drop.over,.drop:hover{border-color:var(--accent)}.drop.over{outline:3px solid var(--accent)}.stamp{margin-bottom:16px}
+.drop p{margin:5px 0 21px;font-size:14px}.drop h2{word-break:break-word;overflow-wrap:anywhere}.drop[aria-disabled=true]{cursor:wait}
+.options,.modes,.measure,.presets,.privacy,.more{display:flex;align-items:center;gap:8px}
+fieldset{min-width:0;padding:0;margin:0;border:none;display:flex;flex-direction:column;justify-content:flex-start}
+legend{font-size:20px;font-weight:710;letter-spacing:-.5px;padding:0;margin-bottom:16px}
+.modes{padding:4px;background:var(--aside);border:1px solid var(--rule);border-radius:12px;gap:3px;margin-bottom:20px}
+.modes label{flex:1;min-width:0;position:relative;text-align:center;border-radius:9px;padding:8px 2px;cursor:pointer;font-size:14px;font-weight:620;white-space:nowrap;color:var(--muted)}
+.modes input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+.modes label:has(input:checked){background:var(--tile);color:var(--accent);box-shadow:0 1px 5px #241c5d21}
+.modes label:has(input:focus-visible){outline:3px solid var(--focus)}
+#targetOpts label,#qualityOpts label{display:block;font-size:14px;font-weight:650;margin-bottom:7px}
+.measure input,select{border:1px solid var(--rule);background:var(--tile);padding:10px 12px;border-radius:10px}
+.measure input{min-width:0;flex:1;font-weight:600}select{width:88px}
+.presets{gap:6px;flex-wrap:wrap;margin-top:10px}.presets button{font-weight:570;font-size:12px;border-radius:7px;border:1px solid var(--rule);color:var(--muted);padding:5px 10px}.presets button:hover,.presets button[aria-pressed=true]{background:var(--lav);color:var(--accent);border-color:var(--lav)}
+#quality{width:100%;accent-color:var(--accent)}output{float:right;color:var(--accent)}
+#hint{font-size:13px;margin:14px 0 20px}#run{width:100%;margin-top:auto}#run .ic{width:17px}
+.privacy{grid-column:1/-1;justify-content:center;font-size:13px;color:var(--muted)}.privacy .ic{width:16px;height:16px}
+.status{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:22px;font-size:14px;scroll-margin-top:20px;gap:14px}
+#busy progress{flex:1;min-width:120px;accent-color:var(--accent)}#error{border-color:#e99772;background:var(--aside)}#result{border-color:#6bc3a2;outline:none}#result>div{flex:1 1 300px}#result p{margin-top:4px}#numbers{color:var(--ink);font-weight:610}
+.tips{max-width:800px;margin:41px auto}.tips h2{margin-bottom:12px}.tips p{font-size:15px;padding-bottom:18px;line-height:1.65}
+details{border-bottom:1px solid var(--rule)}summary{cursor:pointer;padding:15px 0;font-size:15px;font-weight:610}
+.more{margin-top:35px;gap:12px 23px;flex-wrap:wrap}.more h2{width:100%;margin:0}.more a{color:var(--accent);font-weight:590;font-size:14px}.more a:hover{text-decoration:underline}
+@media(max-width:780px){main.wrap{max-width:560px}.intro{margin:27px 0 20px}.intro p{font-size:15px}form{grid-template-columns:1fr;padding:17px;gap:19px}.drop{padding:22px 12px}.stamp svg{width:55px;height:52px}.stamp{margin-bottom:7px}.drop h2,legend{font-size:18px}.drop p{font-size:13px;margin-bottom:14px}.modes label{font-size:13px}.modes{margin-bottom:15px}.presets button{padding:5px 8px}.status{padding:18px}#download{width:100%}}
+@media(max-width:380px){.presets button{padding:5px;font-size:11px}.modes label{font-size:12px}}

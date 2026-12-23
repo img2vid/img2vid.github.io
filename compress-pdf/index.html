@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Compress PDF to KB or MB for free — img2vid</title>
+  <link rel="canonical" href="https://img2vid.github.io/compress-pdf/">
+  <meta name="description" content="Compress a PDF locally in your browser. Choose a file size in KB or MB, preserve selectable text and download a smaller copy.">
+  <link rel="icon" href="/toolbox/logo.svg">
+  <link rel="stylesheet" href="/toolbox/base.css">
+  <link rel="stylesheet" href="/compress-pdf/compress.css">
+  <script src="/toolbox/theme.js"></script>
+  <script src="/compress-pdf/compress.js" defer></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <a class="brand" href="/" aria-label="img2vid home"><img src="/toolbox/logo.svg" width="38" height="38" alt="">img<span>2</span>vid</a>
+  <nav aria-label="Tool navigation">
+    <a class="nav-link" href="/"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg>All tools</a>
+    <span class="divider"></span><button data-theme-toggle class="icon-btn" aria-label="Toggle dark mode"></button>
+  </nav>
+</div></header>
+<main class="wrap">
+  <section class="intro">
+    <h1>Compress PDF</h1>
+    <p>Make a PDF smaller or fit it under an upload limit.</p>
+  </section>
+  <form id="compress">
+    <section class="drop" id="drop" aria-label="PDF selection">
+      <input type="file" accept="application/pdf,.pdf" id="file" hidden>
+      <div class="stamp"><svg viewBox="0 0 92 90" width="82" height="80" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#322566" stroke-width="2.7">
+      <path d="M28 9h30l16 17v50q0 7-7 7H28q-7 0-7-7V16q0-7 7-7Z" fill="#a398ff"/>
+      <path d="M24 5h30l16 17v50q0 7-7 7H24q-7 0-7-7V12q0-7 7-7Z" fill="white"/>
+      <path d="M54 5v13q0 4 4 4h12Z" fill="#cfcaff"/><path d="M29 23h12m-12 9h28"/>
+      <rect x="25" y="42" width="53" height="26" rx="5" fill="#ff797e"/>
+      <path d="M36 61V49h4q6 0 4 5-1 2-5 2h-3m13-7v12h3q5 0 5-6t-5-6Zm14 12V49h7m-7 6h5" stroke-width="2.3"/>
+      <path d="M4 23h6M7 20v6m71-15h8m-4-4v8" stroke="#6951e9"/></svg></div>
+      <div id="emptyFile"><h2>Drop a PDF here</h2><p>Choose one file from your device.</p></div>
+      <div id="chosen" hidden><h2 id="name"></h2><p id="size"></p></div>
+      <div class="options">
+        <button type="button" class="action" id="browse"><svg class="ic" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>Choose PDF</span></button>
+        <button type="button" id="remove" class="plain" hidden>Remove</button>
+      </div>
+    </section>
+    <fieldset id="settings">
+      <legend>Compression settings</legend>
+      <div class="modes" role="group" aria-label="Compression mode">
+        <label><input type="radio" name="mode" value="target" checked>Target size</label>
+        <label><input type="radio" name="mode" value="quality">Quality</label>
+        <label><input type="radio" name="mode" value="safe">Lossless</label>
+      </div>
+      <div id="targetOpts">
+        <label for="amount">Maximum file size</label>
+        <div class="measure"><input type="number" id="amount" step="any" value="2" min="0.001" required inputmode="decimal" aria-describedby="hint"><select id="unit" aria-label="Size unit"><option>MB</option><option>KB</option></select></div>
+        <div class="presets"><button type="button" data-size="100 KB">100 KB</button><button type="button" data-size="500 KB">500 KB</button><button type="button" data-size="1 MB">1 MB</button><button type="button" data-size="2 MB">2 MB</button></div>
+      </div>
+      <div id="qualityOpts" hidden><label for="quality">Image quality <output for="quality" id="pct">75%</output></label><input type="range" id="quality" min="10" max="95" value="75"></div>
+      <p id="hint">If the limit is too small, you’ll get the closest smaller result available.</p>
+      <button id="run" class="action" type="submit" disabled>Compress PDF <svg class="ic" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+    </fieldset>
+    <div class="privacy"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>Your file stays on this device.</div>
+  </form>
+  <noscript>Enable JavaScript to process a PDF in this browser.</noscript>
+  <div class="status" id="busy" hidden><progress aria-label="Compression progress" max="100"></progress><span id="step" role="status">Reading PDF…</span><button type="button" class="plain" id="cancel">Cancel</button></div>
+  <div class="status" id="error" role="alert" hidden></div>
+  <section class="status" id="result" hidden tabindex="-1" aria-labelledby="outcome">
+    <div><h2 id="outcome"></h2><p id="numbers"></p><p id="details"></p></div>
+    <a class="action" id="download" download>Download PDF</a>
+  </section>
+  <section class="tips">
+    <h2>About PDF compression</h2>
+    <details><summary>How does the size limit work?</summary><p>Enter the limit used by your upload form. Here, 1 MB is 1,000 KB. The tool first repacks the file without changing image quality, then tries smaller images if needed. It keeps the best result found under your limit. If no attempt fits, it reports the remaining size and keeps the original when that is smaller.</p></details>
+    <details><summary>Will the text still be selectable?</summary><p>Yes, the compressor keeps text and vector content as PDF objects. Target size and Quality can reduce the detail of embedded images, including text in scanned pages. Select Lossless to avoid changing the image data. Always check the downloaded copy before submitting it.</p></details>
+    <details><summary>Why didn’t my PDF get smaller?</summary><p>PDFs containing mostly text, highly compressed images or unsupported image formats may have little room for reduction. This tool skips masked images and unusual colour spaces. Large files need enough device memory. Use an unsigned, unencrypted copy for compression.</p></details>
+    <div class="more"><h2>More PDF tools</h2><a href="/PDF2JPG/">PDF to JPG ↗</a><a href="/pdf2all/">PDF Converter ↗</a><a href="/freetts/">Document to Speech ↗</a></div>
+  </section>
+</main>
+<footer class="wrap"><span>Made with <span class="heart">♥</span> by Aishik Dutta</span><a href="/compress-pdf/vendor/NOTICE.txt">Software credits</a></footer>
+</body>
+</html>

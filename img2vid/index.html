@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Images + Audio to Video Converter</title>
+    <style>
+        /* CSS styles remain exactly as provided in the original prompt */
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px; /* Wider for multiple jobs */
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            color: #555;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px; /* Smaller margin */
+            font-weight: bold;
+        }
+        input[type="file"], input[type="number"], select {
+            display: block;
+            width: 100%;
+            padding: 8px; /* Smaller padding */
+            margin-bottom: 10px; /* Smaller margin */
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 0.9em;
+        }
+        input[type="file"]::-webkit-file-upload-button {
+            padding: 8px 12px; /* Smaller padding */
+            border: none;
+            background-color: #5cb85c;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-right: 10px;
+        }
+        input[type="file"]::-webkit-file-upload-button:hover {
+            background-color: #4cae4c;
+        }
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s ease;
+            margin-right: 10px; /* Margin between buttons */
+            margin-bottom: 10px; /* Space below buttons */
+        }
+        button.primary {
+            background-color: #007bff;
+            color: white;
+            width: auto; /* Allow natural width */
+        }
+        button.primary:hover {
+            background-color: #0056b3;
+        }
+        button.secondary {
+            background-color: #6c757d;
+            color: white;
+            width: auto;
+        }
+        button.secondary:hover {
+            background-color: #5a6268;
+        }
+         button.danger {
+            background-color: #dc3545;
+            color: white;
+            width: auto;
+            float: right; /* Position remove button */
+        }
+        button.danger:hover {
+            background-color: #c82333;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        #jobs-container {
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+
+        .job-slot {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+            background-color: #f9f9f9;
+            position: relative; /* For positioning remove button */
+        }
+        .job-slot h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #444;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .job-controls {
+             display: grid;
+             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* Responsive grid */
+             gap: 15px; /* Space between grid items */
+             margin-bottom: 15px;
+        }
+
+        #overall-progress-container, #log-container, #overall-output-container {
+            margin-top: 25px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            background-color: #f0f0f0; /* Different background */
+        }
+        #overall-progress-bar-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        #overallProgressBar {
+            width: 0%;
+            height: 20px;
+            background-color: #4caf50;
+            text-align: center;
+            line-height: 20px;
+            color: white;
+            font-size: 12px;
+            transition: width 0.2s ease-out;
+        }
+        #overall-progress-text {
+            font-size: 0.9em;
+            color: #666;
+            text-align: center;
+        }
+        #log {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 300px; /* More space for logs */
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.9em;
+            background-color: #fff;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .job-output {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px dashed #ccc;
+        }
+        .job-output video {
+             display: block;
+             max-width: 100%;
+             max-height: 300px; /* Limit video preview height */
+             margin-top: 10px;
+             border-radius: 4px;
+             background-color: #000; /* Black background for video player */
+        }
+         .job-output .status {
+            font-weight: bold;
+            margin-bottom: 5px;
+         }
+        .job-output .status.success { color: #28a745; }
+        .job-output .status.error { color: #dc3545; }
+        .job-output .status.pending { color: #6c757d; }
+        .job-output .status.processing { color: #007bff; }
+        .job-output .message { font-size: 0.9em; color: #555; }
+
+        a.download-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 15px;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 0.9em;
+            transition: background-color 0.3s ease;
+        }
+        a.download-link:hover {
+            background-color: #218838;
+        }
+        .file-info {
+            font-size: 0.8em;
+            color: #777;
+            margin-top: -5px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Bulk Images + Audio to Video Converter</h1>
+        <p>Add multiple conversion jobs below. For each job, select sequentially named images (e.g., img001.png, img002.png...) and one audio file.</p>
+        <p>Leave 'Image Duration' empty to automatically divide audio length by the number of images.</p> <div>
+             <button id="addJobButton" class="secondary">Add Conversion Job</button>
+             <button id="startAllButton" class="primary" disabled>Load FFmpeg & Start All</button>
+        </div>
+
+        <div id="jobs-container">
+             </div>
+
+        <div id="job-template" style="display: none;">
+             <div class="job-slot" data-job-id="">
+                 <button class="danger remove-job-button">Remove Job</button>
+                 <h3>Job #<span></span></h3>
+                 <div class="job-controls">
+                     <div>
+                         <label for="imageFiles_">Select Image Files:</label>
+                         <input type="file" id="imageFiles_" name="imageFiles" multiple accept="image/*">
+                         <div class="file-info">Sequentially named (e.g., img001, img002...). Sorted alphabetically.</div>
+                     </div>
+                     <div>
+                          <label for="audioFile_">Select Audio File:</label>
+                          <input type="file" id="audioFile_" name="audioFile" accept="audio/*">
+                     </div>
+                     <div>
+                          <label for="imageDuration_">Image Duration (s):</label>
+                          <input type="number" id="imageDuration_" name="imageDuration" placeholder="Auto (AudioLen / Imgs)" min="0.01" step="0.01"> </div>
+                     <div>
+                          <label for="outputFormat_">Output Format:</label>
+                          <select id="outputFormat_" name="outputFormat">
+                              <option value="mp4">MP4</option>
+                              <option value="mov">MOV</option>
+                          </select>
+                     </div>
+                 </div>
+                 <div class="job-output">
+                     <div class="status">Status: Pending</div>
+                     <div class="message"></div>
+                     <video controls style="display: none;"></video>
+                     <a class="download-link" style="display: none;" download="">Download Video</a>
+                 </div>
+             </div>
+        </div>
+
+
+        <div id="overall-progress-container" style="display: none;">
+            <h2>Overall Progress</h2>
+            <div id="overall-progress-bar-container">
+                <div id="overallProgressBar">0%</div>
+            </div>
+            <div id="overall-progress-text">Preparing...</div>
+        </div>
+
+        <div id="log-container" style="display: none;">
+            <h2>FFmpeg Log (Current Job)</h2>
+            <pre id="log"></pre>
+        </div>
+
+    </div>
+
+    <script src="ffmpeg.min.js"></script>
+    <script>
+        const { FFmpeg } = FFmpegWASM;
+        let ffmpegInstance = null;
+        let jobs = []; // Array to hold job data AFTER validation/calculation
+        let jobCounter = 0; // To assign unique IDs to job slots
+        let currentJobIndex = -1; // Index of the job being processed
+        let isProcessing = false;
+
+        // --- DOM Elements ---
+        const addJobButton = document.getElementById('addJobButton');
+        const startAllButton = document.getElementById('startAllButton');
+        const jobsContainer = document.getElementById('jobs-container');
+        const jobTemplate = document.getElementById('job-template');
+
+        const overallProgressBar = document.getElementById('overallProgressBar');
+        const overallProgressText = document.getElementById('overall-progress-text');
+        const logElement = document.getElementById('log');
+
+        const overallProgressContainer = document.getElementById('overall-progress-container');
+        const logContainer = document.getElementById('log-container');
+
+        // --- FFmpeg Loading ---
+        async function loadFFmpeg() {
+            if (ffmpegInstance) return true;
+
+            startAllButton.textContent = 'Loading FFmpeg Core...';
+            startAllButton.disabled = true;
+            addJobButton.disabled = true; // Disable adding jobs while loading
+            console.log('Creating FFmpeg instance...');
+
+            try {
+                ffmpegInstance = new FFmpeg();
+
+                ffmpegInstance.on('log', ({ type, message }) => {
+                    // Only show log if processing is active
+                    if (isProcessing) {
+                        console.log(`[FFmpeg Job ${currentJobIndex + 1}] [${type}] ${message}`);
+                        logElement.textContent += message + "\n";
+                        logElement.scrollTop = logElement.scrollHeight;
+                        logContainer.style.display = 'block';
+                    }
+                });
+
+                ffmpegInstance.on('progress', ({ progress, time }) => {
+                     // Progress update logic (can remain as is or be improved)
+                    console.log(`FFmpeg progress (raw):`, { progress, time });
+                    if(isProcessing && currentJobIndex >= 0) {
+                        const jobProgress = Math.min(100, Math.max(0, (progress || 0) * 100));
+                        overallProgressText.textContent = `Processing Job ${currentJobIndex + 1} of ${jobs.length}... (${jobProgress.toFixed(1)}%)`;
+                    }
+                });
+
+                await ffmpegInstance.load({
+                    coreURL: './ffmpeg-core.js', // Assumes files are in the same directory
+                    wasmURL: './ffmpeg-core.wasm' // Assumes files are in the same directory
+                });
+
+                console.log('FFmpeg core loaded successfully.');
+                startAllButton.textContent = 'Start All Jobs';
+                startAllButton.disabled = jobsContainer.querySelectorAll('.job-slot').length === 0; // Enable only if jobs exist
+                addJobButton.disabled = false;
+                return true;
+            } catch (error) {
+                console.error('Error loading FFmpeg:', error);
+                startAllButton.textContent = 'Error Loading FFmpeg';
+                startAllButton.disabled = true;
+                addJobButton.disabled = true;
+                alert(`Error loading FFmpeg: ${error.message || error}. Please check console and refresh.`);
+                return false;
+            }
+        }
+
+        // --- Job Management ---
+        function addJobSlot() {
+            jobCounter++;
+            const newJobFragment = jobTemplate.firstElementChild.cloneNode(true);
+
+            // Assign unique IDs and clear inputs
+            newJobFragment.dataset.jobId = jobCounter;
+            newJobFragment.querySelector('h3 span').textContent = jobCounter;
+            newJobFragment.querySelectorAll('label').forEach(label => {
+                const oldFor = label.getAttribute('for');
+                if (oldFor) label.setAttribute('for', `${oldFor}${jobCounter}`);
+            });
+            newJobFragment.querySelectorAll('input, select').forEach(input => {
+                const oldId = input.id;
+                if (oldId) input.id = `${oldId}${jobCounter}`;
+                if (input.type === 'file') input.value = '';
+                // Set default for duration input correctly
+                if (input.name === 'imageDuration') input.value = ''; // Start empty for auto-calc hint
+            });
+
+            // Add event listener for the remove button
+            newJobFragment.querySelector('.remove-job-button').addEventListener('click', () => {
+                if (isProcessing) {
+                    alert("Cannot remove jobs while processing is active.");
+                    return;
+                }
+                newJobFragment.remove();
+                updateStartButtonState();
+            });
+
+            jobsContainer.appendChild(newJobFragment);
+            updateStartButtonState();
+        }
+
+        function updateStartButtonState() {
+             const jobSlots = jobsContainer.querySelectorAll('.job-slot');
+             // Enable start button only if FFmpeg is loaded and there are jobs
+            startAllButton.disabled = !ffmpegInstance || jobSlots.length === 0 || isProcessing;
+        }
+
+        // --- File Reading Helpers ---
+        function readFileAsUint8Array(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = event => resolve(new Uint8Array(event.target.result));
+                reader.onerror = error => reject(error);
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        // --- NEW: Get Audio Duration Helper ---
+        function getAudioDuration(audioFile) {
+            return new Promise((resolve, reject) => {
+                if (!audioFile || !audioFile.type.startsWith('audio/')) {
+                    return reject(new Error("Invalid or missing audio file."));
+                }
+                const tempAudio = document.createElement('audio');
+                const objectURL = URL.createObjectURL(audioFile);
+                tempAudio.preload = 'metadata'; // Only need metadata, not the whole file
+
+                const cleanup = () => {
+                    tempAudio.removeEventListener('loadedmetadata', onLoadedMetadata);
+                    tempAudio.removeEventListener('error', onError);
+                    URL.revokeObjectURL(objectURL); // IMPORTANT: Clean up Blob URL
+                };
+
+                const onLoadedMetadata = () => {
+                    const duration = tempAudio.duration;
+                    cleanup();
+                    console.log(`Audio duration for ${audioFile.name}: ${duration}`);
+                    if (isNaN(duration) || !isFinite(duration) || duration <= 0) {
+                       reject(new Error(`Could not determine a valid positive duration for ${audioFile.name}.`));
+                    } else {
+                        resolve(duration);
+                    }
+                };
+
+                const onError = (e) => {
+                    cleanup();
+                    console.error(`Error loading audio metadata for ${audioFile.name}:`, e);
+                    reject(new Error(`Failed to load metadata for ${audioFile.name}. Check file format.`));
+                };
+
+                tempAudio.addEventListener('loadedmetadata', onLoadedMetadata);
+                tempAudio.addEventListener('error', onError);
+
+                tempAudio.src = objectURL;
+                // Note: No need to append to DOM to get duration
+            });
+        }
+
+
+        // --- Main Processing Logic (Modified) ---
+        async function runAllJobs() { // Now async
+            if (isProcessing) {
+                console.warn("Processing already in progress.");
+                return;
+            }
+
+            const loaded = await loadFFmpeg();
+            if (!loaded) return;
+
+            const jobSlots = jobsContainer.querySelectorAll('.job-slot');
+            if (jobSlots.length === 0) {
+                alert("Please add at least one job.");
+                return;
+            }
+
+            // Set UI to processing state EARLY
+            isProcessing = true;
+            startAllButton.disabled = true;
+            addJobButton.disabled = true;
+            document.querySelectorAll('.remove-job-button').forEach(btn => btn.disabled = true);
+            overallProgressContainer.style.display = 'block';
+            logContainer.style.display = 'none';
+            logElement.textContent = '';
+            overallProgressBar.style.width = '0%';
+            overallProgressBar.textContent = '0%';
+            overallProgressText.textContent = 'Validating jobs and calculating durations...';
+
+
+            // 1. Collect, validate, and calculate duration for job data asynchronously
+            const jobPromises = Array.from(jobSlots).map(async (slot) => { // Use map with async
+                const jobId = slot.dataset.jobId;
+                const imageInput = slot.querySelector('input[name="imageFiles"]');
+                const audioInput = slot.querySelector('input[name="audioFile"]');
+                const durationInput = slot.querySelector('input[name="imageDuration"]');
+                const formatSelect = slot.querySelector('select[name="outputFormat"]');
+                const statusDiv = slot.querySelector('.job-output .status');
+                const messageDiv = slot.querySelector('.job-output .message');
+                const videoEl = slot.querySelector('video');
+                const downloadEl = slot.querySelector('.download-link');
+
+                // Reset status before validation
+                updateJobStatus(slot, 'Pending', 'Validating...');
+                videoEl.style.display = 'none';
+                downloadEl.style.display = 'none';
+                 if (downloadEl.href && downloadEl.href.startsWith('blob:')) {
+                     URL.revokeObjectURL(downloadEl.href); // Clean up old blob URL if any
+                     downloadEl.href = '';
+                 }
+
+
+                // Basic validation
+                if (imageInput.files.length === 0) {
+                    updateJobStatus(slot, 'Error', 'No image files selected.');
+                    return null; // Indicate invalid job
+                }
+                if (audioInput.files.length !== 1) {
+                    updateJobStatus(slot, 'Error', 'Exactly one audio file must be selected.');
+                    return null; // Indicate invalid job
+                }
+
+                const imageFiles = Array.from(imageInput.files).sort((a, b) => a.name.localeCompare(b.name));
+                const audioFile = audioInput.files[0];
+                const outputFormat = formatSelect.value;
+                let imageDuration; // This will hold the final duration per image
+                const durationValue = durationInput.value.trim();
+
+                try {
+                    if (durationValue === '') {
+                         // Duration is empty - calculate it
+                         updateJobStatus(slot, 'Pending', 'Calculating audio duration...');
+                         const audioDuration = await getAudioDuration(audioFile); // Await the promise
+
+                         if (imageFiles.length > 0) {
+                             imageDuration = audioDuration / imageFiles.length;
+                             console.log(`Job ${jobId}: Calculated image duration: ${imageDuration.toFixed(4)}s (${audioDuration.toFixed(3)}s / ${imageFiles.length} images)`);
+                             if (imageDuration <= 0.01) { // Add a minimum sensible duration check
+                                 throw new Error(`Calculated duration (${imageDuration.toFixed(4)}s) is too short. Check audio length or number of images.`);
+                             }
+                             updateJobStatus(slot, 'Pending', `Auto duration: ${imageDuration.toFixed(3)}s/image`);
+                         } else {
+                             // This case should already be caught by imageFiles.length === 0 check, but good practice
+                              throw new Error('Cannot calculate duration: No images selected.');
+                         }
+                    } else {
+                        // Duration is provided - parse and validate it
+                        imageDuration = parseFloat(durationValue);
+                        if (isNaN(imageDuration) || imageDuration <= 0) {
+                             throw new Error('Invalid image duration provided. Must be a positive number.');
+                        }
+                         updateJobStatus(slot, 'Pending', `User duration: ${imageDuration}s/image`);
+                    }
+
+                    // If we reached here, duration is valid (either parsed or calculated)
+                    return { // Return the job data object
+                        id: jobId,
+                        slotElement: slot,
+                        imageFiles: imageFiles,
+                        audioFile: audioFile,
+                        imageDuration: imageDuration, // Use the determined duration
+                        outputFormat: outputFormat,
+                        statusDiv,
+                        messageDiv,
+                        videoEl,
+                        downloadEl
+                    };
+
+                } catch (error) {
+                    console.error(`Job ${jobId}: Validation/Duration Error - ${error.message}`);
+                    updateJobStatus(slot, 'Error', `Setup failed: ${error.message}`);
+                    return null; // Mark job as invalid
+                }
+            }); // End of map
+
+            // Wait for all validation/duration calculations and filter out invalid jobs
+            const resolvedJobs = await Promise.all(jobPromises);
+            jobs = resolvedJobs.filter(job => job !== null); // Filter out nulls (invalid jobs)
+
+            if (jobs.length === 0) {
+                alert("No valid jobs found to process. Please check errors in each job slot and try again.");
+                // Reset UI from processing state
+                isProcessing = false;
+                startAllButton.disabled = jobSlots.length === 0; // Re-enable based on if slots exist
+                addJobButton.disabled = false;
+                document.querySelectorAll('.remove-job-button').forEach(btn => btn.disabled = false);
+                overallProgressContainer.style.display = 'none';
+                updateStartButtonState(); // Ensure correct button state
+                return; // Exit early
+            }
+
+            // 2. Start Actual Processing Loop (only valid jobs are in the 'jobs' array now)
+            overallProgressText.textContent = `Starting processing for ${jobs.length} valid job(s)...`;
+
+            // 3. Process jobs sequentially
+            for (let i = 0; i < jobs.length; i++) {
+                currentJobIndex = i;
+                const job = jobs[i];
+
+                // Update overall progress bar for the start of this job
+                const overallProgress = (i / jobs.length) * 100;
+                overallProgressBar.style.width = `${overallProgress}%`;
+                overallProgressBar.textContent = `${overallProgress.toFixed(0)}%`;
+                overallProgressText.textContent = `Starting Job ${i + 1} of ${jobs.length} (ID: ${job.id})...`;
+                updateJobStatus(job.slotElement, 'Processing', 'Starting FFmpeg...'); // Update individual job status
+
+                logElement.textContent = `--- Starting Job ${i + 1} (ID: ${job.id}) ---\n`; // Clear log for new job
+                logContainer.style.display = 'block'; // Show log container for this job
+
+                // Process this single job
+                const success = await processSingleJob(job); // processSingleJob remains largely the same
+
+                if (success) {
+                    // Status and message already set in processSingleJob on success
+                    logElement.textContent += `\n--- Job ${i + 1} (ID: ${job.id}) Finished Successfully ---\n`;
+                } else {
+                    // Error status/message already set in processSingleJob on failure
+                    logElement.textContent += `\n--- Job ${i + 1} (ID: ${job.id}) FAILED ---\n`;
+                     // Optionally break or continue on error
+                     // break; // Uncomment to stop all processing on first error
+                }
+            }
+
+            // 4. Finish
+            isProcessing = false;
+            currentJobIndex = -1;
+            addJobButton.disabled = false;
+            document.querySelectorAll('.remove-job-button').forEach(btn => btn.disabled = false);
+            overallProgressBar.style.width = '100%';
+            overallProgressBar.textContent = '100%';
+            overallProgressText.textContent = `Processing Complete (${jobs.length} jobs processed).`;
+            updateStartButtonState(); // Final check on start button state
+        }
+
+        // --- Process a Single Job (Mostly Unchanged) ---
+        // This function now receives the final, calculated/validated imageDuration
+        async function processSingleJob(job) {
+            const { id, slotElement, imageFiles, audioFile, imageDuration, outputFormat, statusDiv, messageDiv, videoEl, downloadEl } = job;
+            const uniquePrefix = `job${id}_`; // Unique prefix for files in this job
+            let inputPattern = '';
+            let imageExtension = '.png'; // Default
+            let tempImageFilenames = [];
+            const tempAudioFilename = `${uniquePrefix}audio${getFileExtension(audioFile.name)}`;
+            const outputFilename = `${uniquePrefix}output.${outputFormat}`;
+
+            updateJobStatus(slotElement, 'Processing', 'Preparing files...');
+
+            try {
+                // --- 1. Write Input Files to FFmpeg FS ---
+                messageDiv.textContent = `Uploading ${imageFiles.length} images...`;
+
+                // Determine input pattern and write images with unique names
+                const firstImageName = imageFiles[0].name;
+                // Improved regex to handle various naming (prefix_001.ext, 001.ext, img-1.ext etc.)
+                const nameParts = firstImageName.match(/^(.*?)(\d+)(\.\w+)$/);
+                let startNumber = 1; // Default start number for sequential pattern
+
+                if (nameParts) {
+                    const prefix = nameParts[1] || ''; // Handle cases like '001.png' where prefix is empty
+                    const numberString = nameParts[2];
+                    const suffix = nameParts[3];
+                    const padding = numberString.length;
+                    // FFmpeg pattern requires the unique job prefix
+                    inputPattern = `${uniquePrefix}${prefix}%0${padding}d${suffix}`;
+                    imageExtension = suffix;
+                    startNumber = parseInt(numberString, 10); // Get the starting number if pattern detected
+                    console.log(`Job ${id}: Detected image pattern: ${inputPattern}, starting num: ${startNumber}, padding: ${padding}`);
+                } else {
+                    // Fallback: Use a generic pattern if specific sequence isn't detected
+                    console.warn(`Job ${id}: Could not detect standard sequence naming in '${firstImageName}'. Using fallback pattern.`);
+                     imageExtension = getFileExtension(firstImageName) || '.img'; // Need some extension
+                     // Using %d assumes sequence 1, 2, 3...
+                     inputPattern = `${uniquePrefix}image-%d${imageExtension}`;
+                     startNumber = 1; // Fallback starts at 1
+                }
+
+                 for (let i = 0; i < imageFiles.length; i++) {
+                     const file = imageFiles[i];
+                     // Generate the target filename based on the determined pattern logic
+                     let targetFilename;
+                     const currentNumber = startNumber + i; // Calculate the sequence number for this file
+
+                     if (nameParts) {
+                          const prefix = nameParts[1] || '';
+                          const suffix = nameParts[3];
+                          const padding = nameParts[2].length;
+                          targetFilename = `${uniquePrefix}${prefix}${currentNumber.toString().padStart(padding, '0')}${suffix}`;
+                     } else {
+                          // Fallback uses the generic pattern structure
+                          targetFilename = `${uniquePrefix}image-${currentNumber}${imageExtension}`;
+                     }
+
+                     tempImageFilenames.push(targetFilename);
+                     // console.log(`Job ${id}: Writing image ${i + 1}/${imageFiles.length}: ${file.name} as ${targetFilename}`);
+                     const data = await readFileAsUint8Array(file);
+                     await ffmpegInstance.writeFile(targetFilename, data);
+                 }
+
+
+                messageDiv.textContent = 'Uploading audio...';
+                // console.log(`Job ${id}: Writing audio: ${audioFile.name} as ${tempAudioFilename}`);
+                const audioData = await readFileAsUint8Array(audioFile);
+                await ffmpegInstance.writeFile(tempAudioFilename, audioData);
+
+                // --- 2. Construct and Execute FFmpeg Command ---
+                 messageDiv.textContent = `Running conversion (duration/img: ${imageDuration.toFixed(3)}s)...`;
+                 // Calculate framerate based on the *final* image duration
+                 const effectiveFrameRate = 1 / imageDuration;
+
+                 const command = [
+                     '-framerate', effectiveFrameRate.toString(),
+                     '-start_number', startNumber.toString(), // Specify start number for sequence
+                     '-i', inputPattern,                // Use the pattern with unique prefix
+                     '-i', tempAudioFilename,           // Use the unique audio filename
+                     '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p', // Ensure even dimensions and pixel format in filtergraph
+                     '-c:v', 'libx264',                 // H.264 is widely compatible
+                     // '-pix_fmt', 'yuv420p', // Moved format to vf for better compatibility
+                     '-crf', '23',                      // Constant Rate Factor (lower=better quality, larger file)
+                     '-preset', 'medium',              // Encoding speed vs compression
+                     '-c:a', 'aac',                     // AAC is widely compatible
+                     '-b:a', '128k',
+                     '-movflags', '+faststart',         // Good for web playback
+                     '-shortest',                       // Finish encoding when the shortest input stream ends
+                     outputFilename                     // Use the unique output filename
+                 ];
+
+                console.log(`Job ${id}: Executing FFmpeg command:`, command.join(' ')); // Join the array to form the command string for logging
+                await ffmpegInstance.exec(command);
+                console.log(`Job ${id}: FFmpeg execution finished.`);
+
+                // --- 3. Read Output and Display ---
+                messageDiv.textContent = 'Reading output file...';
+                const outputData = await ffmpegInstance.readFile(outputFilename);
+                console.log(`Job ${id}: Output file read successfully (${(outputData.length / 1024 / 1024).toFixed(2)} MB).`);
+
+                const mimeTypeMap = { 'mp4': 'video/mp4', 'mov': 'video/quicktime' };
+                const mimeType = mimeTypeMap[outputFormat] || 'video/mp4';
+                const videoBlob = new Blob([outputData.buffer], { type: mimeType });
+                const videoUrl = URL.createObjectURL(videoBlob);
+
+                 // Update UI elements
+                videoEl.src = videoUrl;
+                videoEl.style.display = 'block';
+                downloadEl.href = videoUrl;
+                downloadEl.download = `job${id}_output.${outputFormat}`; // Give a meaningful download name
+                downloadEl.style.display = 'inline-block';
+
+                // Final success status for this job
+                 updateJobStatus(slotElement, 'Success', `Video created (${(outputData.length / 1024 / 1024).toFixed(2)} MB)`);
+
+                return true; // Indicate success
+
+            } catch (error) {
+                console.error(`Error during conversion for Job ${id}:`, error);
+                updateJobStatus(slotElement, 'Error', `Conversion failed: ${error.message || 'Unknown FFmpeg error'}`);
+                videoEl.style.display = 'none'; // Hide player on error
+                downloadEl.style.display = 'none'; // Hide download on error
+                 if (downloadEl.href && downloadEl.href.startsWith('blob:')) {
+                     URL.revokeObjectURL(downloadEl.href); // Clean up potentially created blob URL
+                     downloadEl.href = '';
+                 }
+                return false; // Indicate failure
+
+            } finally {
+                // --- 4. Cleanup FFmpeg FS for this job ---
+                console.log(`Job ${id}: Cleaning up virtual filesystem...`);
+                try {
+                    for (const filename of tempImageFilenames) {
+                        try { await ffmpegInstance.deleteFile(filename); } catch (e) { /* ignore */ }
+                    }
+                    try { await ffmpegInstance.deleteFile(tempAudioFilename); } catch (e) { /* ignore */ }
+                    // Only delete output if it was successfully read (or maybe always try to delete?)
+                    try { await ffmpegInstance.deleteFile(outputFilename); } catch (e) { /* ignore */ }
+                    console.log(`Job ${id}: Virtual filesystem cleanup attempt complete.`);
+                } catch (cleanupError) {
+                    console.warn(`Job ${id}: Error during virtual filesystem cleanup:`, cleanupError);
+                    // Don't mark the job as failed just because cleanup failed, but log it.
+                    messageDiv.textContent += ' (Cleanup warning - see console)';
+                }
+            }
+        }
+
+        // --- UI Update Helpers ---
+        function updateJobStatus(slotElement, statusType, message) {
+             const statusDiv = slotElement.querySelector('.job-output .status');
+             const messageDiv = slotElement.querySelector('.job-output .message');
+             if (statusDiv) {
+                 statusDiv.textContent = `Status: ${statusType}`;
+                 statusDiv.className = `status ${statusType.toLowerCase()}`; // Add class for styling
+             }
+             if (messageDiv) {
+                 messageDiv.textContent = message;
+             }
+        }
+
+        function getFileExtension(filename) {
+            const lastDot = filename.lastIndexOf('.');
+            if (lastDot === -1) return ''; // No extension
+            return filename.substring(lastDot).toLowerCase(); // Includes the dot, lowercase
+        }
+
+
+        // --- Initial Setup ---
+        window.addEventListener('load', () => {
+            addJobButton.disabled = false;
+            startAllButton.textContent = 'Load FFmpeg & Start All';
+            startAllButton.disabled = true; // Disabled until FFmpeg loads and jobs are added
+            // Add the first job slot automatically
+            addJobSlot();
+             // Attempt to load FFmpeg on page load for faster startup when user clicks Start
+             // Don't block UI, let it load in the background
+             loadFFmpeg().then(loaded => {
+                 if(loaded) updateStartButtonState(); // Update state once loaded
+             });
+        });
+
+        addJobButton.addEventListener('click', addJobSlot);
+        startAllButton.addEventListener('click', runAllJobs);
+
+    </script>
+</body>
+</html>

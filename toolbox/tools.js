@@ -1,0 +1,32 @@
+// Add a directory only when its page is available. Paths are case-sensitive.
+// First category controls the tile colour. Search also matches every alias.
+window.toolDirectory = [
+  {path:'compress-pdf', name:'Compress PDF', type:['PDF'], icon:'compress',
+    info:'Shrink a PDF to a target size in KB or MB.', terms:'reduce file size smaller optimise optimize compressor compress pdf below under limit 100 kb 200 kb 500 kb 1 mb 2 mb 5 mb 10 mb scan shrink'},
+  {path:'chromatoforge', name:'Image Editor', type:['Image'], icon:'picture',
+    info:'Crop, resize and retouch photos in ChromatoForge.', terms:'picture png jpg jpeg image photo editor edit effects color colour images adjust filter brightness'},
+  {path:'img2vid', name:'Images to Video', type:['Video','Image','Audio'], icon:'movie',
+    info:'Turn a sequence of pictures and audio into a video.', terms:'img2vid image pictures audio slideshow bulk batch mp4 mov images videos movie converter photo sequence ffmpeg'},
+  {path:'PDF2JPG', name:'PDF to JPG', type:['PDF','Image'], icon:'jpg',
+    info:'Save PDF pages as individual JPEG images.', terms:'pdf2jpg export extract png pictures convert photos pdf to jpeg zip'},
+  {path:'aitts', name:'AI Text to Speech', type:['Audio','Text'], icon:'voice',
+    info:'Generate spoken audio from text and save a WAV file.', terms:'kokoro ai tts text to voice synthesis read aloud narrator download speech wav audiobook'},
+  {path:'videoresizer', name:'Resize Video', type:['Video'], icon:'resize',
+    info:'Change the width and height of a video.', terms:'scale video resizer dimensions resolution size ffmpeg mp4'},
+  {path:'fileopener', name:'File Viewer', type:['Files'], icon:'folder',
+    info:'Open and preview different file types in one place.', terms:'file opener universal viewer preview inspect document media open files'},
+  {path:'pdf2all', name:'PDF Converter', type:['PDF','Text','Image'], icon:'convert',
+    info:'Convert PDFs to Word, EPUB, text, slides or images.', terms:'pdf2all pdf to all formats converter convert pdf to docx word pptx powerpoint epub ebook txt markdown html png jpg'},
+  {path:'shortsmaker', name:'Shorts Maker', type:['Video'], icon:'shorts',
+    info:'Reframe a widescreen video for vertical 9:16 clips.', terms:'reframe youtube shorts horizontal vertical 16 9 9 16 portrait reels tiktok crop video'},
+  {path:'splitter', name:'Chapter Splitter', type:['Text','Files'], icon:'book',
+    info:'Split a text file into chapters and download a ZIP.', terms:'extract chapter zipper split txt book chapters ebook archive'},
+  {path:'musicvideomaker', name:'Music Video Maker', type:['Video','Audio'], icon:'music',
+    info:'Pair a song with a picture or video clip.', terms:'studio pro audio song music mp4 musicvideomaker cover track mp3 visual video image'},
+  {path:'freetts', name:'Document to Speech', type:['Audio','Text','PDF'], icon:'sound',
+    info:'Read a PDF, Word file or pasted text aloud.', terms:'free tts freetts text to speech voice audio video pdf to audio txt docx rtf html odt read document aloud audiobook'},
+  {path:'pgformatter', name:'Text Cleaner', type:['Text'], icon:'text',
+    info:'Clean formatting across a batch of text files.', terms:'pg formatter cleaner format intelligent text txt bulk batch book clean up'},
+  {path:'fastreader', name:'Speed Reader', type:['Text','Video'], icon:'speed',
+    info:'Read words in rapid succession or create a video book.', terms:'super fast reader flash reader fast reading speed text video book'}
+];
