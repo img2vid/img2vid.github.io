@@ -3,7 +3,10 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'ffmpeg-licenses/verify-build.py'
+      - 'ffmpeg-licenses/**'
+      - '**/ffmpeg*.js'
+      - '**/814.ffmpeg.js'
+      - 'index.js'
       - '**/ffmpeg-core.*'
       - '.github/workflows/ffmpeg-source-audit.yml'
 permissions:
@@ -14,7 +17,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Compare local files against official npm packages
+      - name: Check the source archive and compare runtime files with npm
         run: python3 ffmpeg-licenses/verify-build.py > ffmpeg-package-matches.json
       - name: Preserve match evidence, including failures
         if: always()

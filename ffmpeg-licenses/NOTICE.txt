@@ -1,34 +1,66 @@
-FFmpeg / ffmpeg.wasm third-party notices
+FFmpeg and ffmpeg.wasm on img2vid
+==================================
 
-This website uses FFmpeg and the ffmpeg.wasm JavaScript/WebAssembly port in its media tools. FFmpeg and its libraries belong to their respective copyright holders; the website author does not claim ownership of these components. FFmpeg is a trademark of Fabrice Bellard. No endorsement is implied.
+The website distributes a single-threaded WebAssembly build of FFmpeg
+5.1.4, copyright (c) 2000-2023 the FFmpeg developers. FFmpeg is a trademark
+of Fabrice Bellard. The projects and contributors retain their copyrights.
+No endorsement is implied.
 
-ffmpeg.wasm JavaScript wrapper and utility: MIT license, Copyright (c) 2019 Jerome Wu. See MIT.txt. The jsDelivr header of ffmpeg.min.js identifies @ffmpeg/ffmpeg 0.12.7. Its version-specific preferred source is https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.12.7 (packages/ffmpeg); a different videoresizer wrapper and the root utility bundle still require exact version matching.
+Core license
+------------
 
-FFmpeg core: FFmpeg's base source is LGPL-2.1-or-later, but builds enabling GPL components (including x264 and x265) are subject to GPL-2.0-or-later, unless another version or restriction applies. The historical @ffmpeg/core-mt 0.12.6 recipe uses --enable-gpl (and does not use --enable-version3 or --enable-nonfree). GPL-2.0-or-later is therefore the likely core license, not MIT. LGPL-2.1 remains relevant for independently licensed components. GPL-3.0 and LGPL-3.0 are retained as precautionary reference texts, not asserted to govern the local binary. The core here includes pthread glue. Exact binary provenance and the enabled configuration still need verification; no claim of complete corresponding source is made. See GPL-2.0.txt, LGPL-2.1.txt, GPL-3.0.txt and LGPL-3.0.txt, and https://ffmpeg.org/legal.html.
+The compiled FFmpeg core is distributed under the GNU General Public
+License, version 2 or, at your option, any later version (GPL-2.0-or-later).
+See GPL-2.0.txt. The core's -L output states these terms. The configuration
+enables GPL code, libx264 and libx265, with neither --enable-version3 nor
+--enable-nonfree. These terms apply to the core wherever it appears on
+the site. The license of the JavaScript wrapper does not replace them.
 
-Candidate build sources: https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.12.10 (package core-mt version 0.12.6, FFmpeg n5.1.4, Emscripten 3.1.40). This is a candidate, not a verified match. In fact the published 0.12.6 UMD multithread package lists about 133 kB JS, 32.6 MB WASM and 2.92 kB worker; our files are 112059, 32232419 and 3608 bytes respectively. The mismatch rules out treating that unmodified package trio as an exact match. The local WASM has Git blob ID 246b0fe22f78d98e8b99c9172508b2b8d8a091fb and was first committed 2025-03-29. The wrapper header is independent evidence of wrapper version, not core version. The build configuration is at https://github.com/ffmpegwasm/ffmpeg.wasm/blob/v0.12.10/Dockerfile and build scripts at https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.12.10/build. Source code for external libraries in that recipe (including their respective license notices):
-FFmpeg: https://github.com/FFmpeg/FFmpeg/tree/n5.1.4 (n5.1.4)
-x264: https://github.com/ffmpegwasm/x264/tree/4-cores (4-cores (branch))
-x265: https://github.com/ffmpegwasm/x265/tree/3.4 (3.4)
-libvpx: https://github.com/ffmpegwasm/libvpx/tree/v1.13.1 (v1.13.1)
-LAME: https://github.com/ffmpegwasm/lame (master (branch))
-Ogg: https://github.com/ffmpegwasm/Ogg/tree/v1.3.4 (v1.3.4)
-Theora: https://github.com/ffmpegwasm/theora/tree/v1.1.1 (v1.1.1)
-Opus: https://github.com/ffmpegwasm/opus/tree/v1.3.1 (v1.3.1)
-Vorbis: https://github.com/ffmpegwasm/vorbis/tree/v1.3.3 (v1.3.3)
-zlib: https://github.com/ffmpegwasm/zlib/tree/v1.2.11 (v1.2.11)
-libwebp: https://github.com/ffmpegwasm/libwebp/tree/v1.3.2 (v1.3.2)
-FreeType: https://github.com/ffmpegwasm/freetype2/tree/VER-2-10-4 (VER-2-10-4)
-FriBidi: https://github.com/fribidi/fribidi/tree/v1.0.9 (v1.0.9)
-HarfBuzz: https://github.com/harfbuzz/harfbuzz/tree/5.2.0 (5.2.0)
-libass: https://github.com/libass/libass/tree/0.15.0 (0.15.0)
-zimg: https://github.com/sekrit-twc/zimg/tree/release-3.0.5 (release-3.0.5)
-Emscripten: https://github.com/emscripten-core/emscripten/tree/3.1.40 (3.1.40)
+You may copy, modify and redistribute the covered software under the
+applicable licenses. It comes without warranty, including any implied
+warranty of merchantability or fitness for a particular purpose.
 
-The license texts and source links are provided free of charge. Recipients retain their rights under the applicable open-source licenses, including copying, modifying and redistributing the covered components in accordance with their terms. No site restriction overrides those rights. There is no warranty.
+Download the source, linked libraries and build scripts free of charge
+https://img2vid.github.io/ffmpeg-licenses/ffmpeg-core-0.12.10-source.tar.xz
 
-Outstanding work: establish the exact package version and build revision for every distributed binary, including mutable dependency refs and any local changes; collect complete corresponding source (including linked libraries, patches, notices and build/install scripts) and make it available alongside the binaries at no charge. A generic upstream link or this notice alone does not establish GPL compliance. Use verify-build.py to compare local distributions against npm package contents; then use the matching gitHead and build records to collect the corresponding source. Do not publish new or changed core binaries without this verification.
+Read BUILD.txt for instructions and hashes. See sources.json for Git
+revisions and DEPENDENCIES.txt for additional notices. The core loader
+and WASM match both @ffmpeg/core 0.12.9 and 0.12.10. The source archive
+uses the 0.12.10 release. All copies use the same core.
 
-Contact: https://github.com/img2vid/img2vid.github.io/issues
+Components
+----------
 
-Local source material: source-candidates/ffmpeg-wasm-v0.12.10/ contains upstream candidate build and binding files; collect-candidate-source.sh obtains the candidate source trees and records resolved commit IDs, including submodules. These are explicitly NOT a verified corresponding-source distribution. The source audit workflow produces a package-match report. Before claiming compliance, verify the complete exact core and linked library source, including mutable branch revisions, or replace the core with a verified reproducible build and publish its exact complete source alongside it. If this cannot be done, stop distributing the unverified binaries. GPL-2.0 section 3 applies to online object-code distribution; a candidate archive or generic upstream link does not satisfy it.
+FFmpeg includes files under LGPL-2.1-or-later and other terms. Their
+original notices remain in the source. LGPL-2.1.txt also applies to
+FriBidi. LAME 3.100 (https://lame.sourceforge.io/) is available under
+the GNU Library GPL v2 or later. Its original terms are in lame/COPYING.
+The source includes the code and build scripts for relinking. FreeType
+is used under its GPL option. This software is based in part on the
+work of the Independent JPEG Group. The site makes no changes to the
+three IJG-derived files identified in ffmpeg/LICENSE.md.
+
+The ffmpeg.wasm JavaScript wrapper, its worker and the utility package
+are copyright (c) 2019 Jerome Wu, under the MIT License in MIT.txt.
+The following archive paths supply source for matching npm files.
+
+  ffmpeg.js and ffmpeg.min.js     js/fe75bbb       @ffmpeg/ffmpeg 0.12.7
+  videoresizer/ffmpeg.js          js/130e096       @ffmpeg/ffmpeg 0.12.6
+  814.ffmpeg.js                   js/e0d4c62       @ffmpeg/ffmpeg 0.12.10
+  index.js at the site root       js/130e096       @ffmpeg/util 0.12.1
+
+ffmpeg.min.js has a jsDelivr header. Some npm releases share identical
+files. The versions above identify matches, not a unique download history.
+
+The older ffmpeg-core.worker.js files match the pthread helper from
+@ffmpeg/core 0.11.0 with the final newline omitted. This is Emscripten
+support code, copyright 2015 The Emscripten Authors (MIT). See
+js/legacy-pthread/src/worker.js and js/legacy-pthread/LICENSE.
+The 0.12.10 single-threaded core does not use this helper.
+
+Upstream projects
+https://ffmpeg.org/legal.html
+https://github.com/ffmpegwasm/ffmpeg.wasm/tree/71aa99d37c02a7b4c435275ca9ef50e612f6efa1
+
+Report a missing source file or broken download
+https://github.com/img2vid/img2vid.github.io/issues

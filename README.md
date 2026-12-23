@@ -183,6 +183,13 @@ An entirely web-based drawing and image editing tool compatible with all operati
 </p>
 
 
-## Third-party FFmpeg licenses
+## FFmpeg license and source code
 
-See [FFmpeg licenses and source information](https://img2vid.github.io/ffmpeg-licenses/) and [the third-party notice](ffmpeg-licenses/NOTICE.txt). FFmpeg and ffmpeg.wasm retain their respective licenses and copyrights. The locally distributed core requires exact corresponding-source verification; the upstream links are not a verified source archive.
+The video tools use FFmpeg 5.1.4 compiled to WebAssembly with x264 and x265.
+The core is distributed under [GNU GPL version 2 or later](ffmpeg-licenses/GPL-2.0.txt).
+The JavaScript wrapper and utility use the [MIT license](ffmpeg-licenses/MIT.txt).
+
+- [Download the corresponding source, libraries and build scripts](https://img2vid.github.io/ffmpeg-licenses/ffmpeg-core-0.12.10-source.tar.xz)
+- [Read the build instructions](ffmpeg-licenses/BUILD.txt) and [third-party notices](https://img2vid.github.io/ffmpeg-licenses/)
+
+Run `python3 ffmpeg-licenses/verify-build.py` to check the source download and compare the shipped files with pinned npm packages. Update the source and notices together with any future core replacement.

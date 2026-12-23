@@ -1,0 +1,81 @@
+Building the single-threaded FFmpeg WebAssembly core
+====================================================
+
+Download the source from
+https://img2vid.github.io/ffmpeg-licenses/ffmpeg-core-0.12.10-source.tar.xz
+
+Use a Linux environment with tar, xz and Docker Buildx. The local recipe
+uses the source files in this download. Docker still needs access to the
+Emscripten 3.1.40 build image and Ubuntu packages. The browser tools do
+not need Docker.
+
+  tar -xJf ffmpeg-core-0.12.10-source.tar.xz
+  cd ffmpeg-core-0.12.10-source
+  docker buildx build -f Dockerfile.local \
+    --build-arg FFMPEG_ST=yes --build-arg FFMPEG_MT= \
+    --build-arg EXTRA_CFLAGS="-O3 -msimd128" --build-arg EXTRA_LDFLAGS= \
+    --output type=local,dest=../rebuilt .
+
+The two files for the website are in ../rebuilt/dist/umd/. To try a
+modified build, replace ffmpeg-core.js and ffmpeg-core.wasm as a pair
+in a local copy of the site. The root, img2vid and videoresizer each
+contain both files. musicvideomaker uses its own copy of the loader
+and the root WASM. Serve the site over HTTP with the application/wasm
+MIME type. No pthread worker is needed for this core.
+
+How the release was identified
+------------------------------
+
+The UMD files in the npm releases @ffmpeg/core 0.12.9 and 0.12.10
+match the distributed files byte for byte. Both releases use the same
+Dockerfile, Makefile, build/ and src/ trees. The source snapshot uses
+the 0.12.10 core release, ffmpegwasm/ffmpeg.wasm tag v12.15, commit
+71aa99d37c02a7b4c435275ca9ef50e612f6efa1.
+
+SHA-256 of the distributed UMD files
+9f57947a5bd530d8f00c5b3f2cb2a3492faa7e5d823315342d6a8656d0a6b7b7  ffmpeg-core.wasm
+b266ab5b952555881dd6310663986994a182acb2b7ff25cf10a25f7a37ac2b21  ffmpeg-core.js
+
+The running core reports FFmpeg 5.1.4 and emcc 3.1.40 at commit
+5c27e79dd0a9c4e27ef2326841698cdd4f6b5784. Its configuration follows.
+
+--target-os=none --arch=x86_32 --enable-cross-compile --disable-asm
+--disable-stripping --disable-programs --disable-doc --disable-debug
+--disable-runtime-cpudetect --disable-autodetect --nm=emnm --ar=emar
+--ranlib=emranlib --cc=emcc --cxx=em++ --objcc=emcc --dep-cc=emcc
+--extra-cflags='-I/opt/include -O3 -msimd128' --extra-cxxflags='-I/opt/include
+-O3 -msimd128' --disable-pthreads --disable-w32threads --disable-os2threads
+--enable-gpl --enable-libx264 --enable-libx265 --enable-libvpx
+--enable-libmp3lame --enable-libtheora --enable-libvorbis --enable-libopus
+--enable-zlib --enable-libwebp --enable-libfreetype --enable-libfribidi
+--enable-libass --enable-libzimg
+
+Source layout
+-------------
+
+* ffmpeg/ contains the upstream n5.1.4 tree. ffmpeg.wasm/src/fftools/
+  contains the port's command-line code, including FFprobe. Its bindings
+  are in ffmpeg.wasm/src/bind/. The build applies the upstream adjustments
+  in ffmpeg.wasm/build/. The website makes no changes to the core files.
+* ffmpeg.wasm/Makefile defines the upstream 'make prd' target. Its
+  Dockerfile is preserved for reference. Dockerfile.local instead copies
+  the packaged inputs into the build stages and supplies SDL2 via
+  EMCC_LOCAL_PORTS. Edit those inputs to change or relink a library.
+  The original recipe fetches some dependencies from moving branches.
+* sources.json lists exact Git revisions, including the 4-cores branch
+  of x264 and master of LAME as of the January 2025 release. Those two
+  commits date to 2022 and 2020 respectively. The zimg test submodule
+  is included. Emscripten runtime sources are under emscripten/. The
+  compiler is supplied by the SDK image. The manifest identifies omitted
+  test fixtures, website files and selections from other repositories.
+* js/ contains the separate JavaScript wrapper and utility sources,
+  the Emscripten pthread helper template and its historical build recipe.
+  See NOTICE.txt for the mapping. These are separate from the core build.
+* To assemble a new archive from the listed Git commits, run
+  python3 pack-source.py on Linux with Git, GNU tar, xz and network
+  access. This step is unnecessary for rebuilding the core above.
+
+The package comparison verifies the published files. The upstream npm
+packages do not contain a record of every compiler input. The commit
+selection follows the release recipe and repository history. Rebuilding
+in a different environment may produce different bytes.

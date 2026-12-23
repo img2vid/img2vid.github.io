@@ -1,2 +1,91 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FFmpeg third-party licenses and source information</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:850px;margin:3rem auto;padding:0 1.2rem;color:#20242b;background:#fff}a{color:#174da3;overflow-wrap:anywhere}h1{line-height:1.2}h2{margin-top:2rem}li{margin:.35rem 0}aside{border-left:3px solid #a66d1c;padding:.5rem 1rem;background:#faf6ec}</style></head><body><main><a href="../">Home</a><h1>FFmpeg licenses and source information</h1><p>Our media tools use <a href="https://ffmpeg.org/">FFmpeg</a> and <a href="https://github.com/ffmpegwasm/ffmpeg.wasm">ffmpeg.wasm</a>. Copyright belongs to their respective authors. FFmpeg is a trademark of Fabrice Bellard; no endorsement is implied.</p><h2>License texts</h2><ul><li><a href="GPL-2.0.txt">GPL-2.0</a> — likely governing terms of the GPL-enabled core, pending exact verification</li><li><a href="MIT.txt">MIT</a> — JavaScript wrapper and utility</li><li><a href="LGPL-2.1.txt">LGPL-2.1</a> — underlying LGPL components</li><li><a href="NOTICE.txt">Full third-party notice</a></li></ul><p>The JavaScript wrapper is MIT licensed, copyright 2019 Jerome Wu. FFmpeg is normally LGPL, but builds with GPL components such as x264 and x265 are subject to GPL terms. The historical core build recipe enables GPL. Recipients retain the rights granted by the applicable licenses. <a href="GPL-3.0.txt">GPL-3.0</a> and <a href="LGPL-3.0.txt">LGPL-3.0</a> are retained only as reference pending exact identification; they are not claimed to be governing licenses.</p><h2>Upstream source and build information</h2><ul><li><a href="https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.12.7">Wrapper 0.12.7 source</a> (identified from the jsDelivr file header)</li><li><a href="https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.12.10">Candidate core source and build recipe</a> (core-mt 0.12.6)</li><li><a href="https://github.com/ffmpegwasm/ffmpeg.wasm/blob/v0.12.10/Dockerfile">Candidate Docker build configuration</a></li><li><a href="https://ffmpeg.org/legal.html">FFmpeg licensing guidance</a></li></ul><h2>External libraries in the candidate build</h2><ul><li><a href="https://github.com/FFmpeg/FFmpeg/tree/n5.1.4">FFmpeg</a> — n5.1.4</li><li><a href="https://github.com/ffmpegwasm/x264/tree/4-cores">x264</a> — 4-cores (branch)</li><li><a href="https://github.com/ffmpegwasm/x265/tree/3.4">x265</a> — 3.4</li><li><a href="https://github.com/ffmpegwasm/libvpx/tree/v1.13.1">libvpx</a> — v1.13.1</li><li><a href="https://github.com/ffmpegwasm/lame">LAME</a> — master (branch)</li><li><a href="https://github.com/ffmpegwasm/Ogg/tree/v1.3.4">Ogg</a> — v1.3.4</li><li><a href="https://github.com/ffmpegwasm/theora/tree/v1.1.1">Theora</a> — v1.1.1</li><li><a href="https://github.com/ffmpegwasm/opus/tree/v1.3.1">Opus</a> — v1.3.1</li><li><a href="https://github.com/ffmpegwasm/vorbis/tree/v1.3.3">Vorbis</a> — v1.3.3</li><li><a href="https://github.com/ffmpegwasm/zlib/tree/v1.2.11">zlib</a> — v1.2.11</li><li><a href="https://github.com/ffmpegwasm/libwebp/tree/v1.3.2">libwebp</a> — v1.3.2</li><li><a href="https://github.com/ffmpegwasm/freetype2/tree/VER-2-10-4">FreeType</a> — VER-2-10-4</li><li><a href="https://github.com/fribidi/fribidi/tree/v1.0.9">FriBidi</a> — v1.0.9</li><li><a href="https://github.com/harfbuzz/harfbuzz/tree/5.2.0">HarfBuzz</a> — 5.2.0</li><li><a href="https://github.com/libass/libass/tree/0.15.0">libass</a> — 0.15.0</li><li><a href="https://github.com/sekrit-twc/zimg/tree/release-3.0.5">zimg</a> — release-3.0.5</li><li><a href="https://github.com/emscripten-core/emscripten/tree/3.1.40">Emscripten</a> — 3.1.40</li></ul><h2>Local candidate source and audit</h2><ul><li><a href="source-candidates/ffmpeg-wasm-v0.12.10/Dockerfile">Candidate Dockerfile</a> and <a href="source-candidates/ffmpeg-wasm-v0.12.10/build/ffmpeg.sh">configure/build script</a></li><li><a href="collect-candidate-source.sh">Candidate source collection script</a> (not a verified source archive)</li><li><a href="https://github.com/img2vid/img2vid.github.io/actions/workflows/ffmpeg-source-audit.yml">Package identity audit</a></li></ul><aside><strong>Source verification outstanding.</strong> The published multithread 0.12.6 package has different file sizes from the local core, so it cannot be assumed to match. The exact local WASM build and some wrapper versions have not yet been matched to their corresponding source. These upstream links are provenance leads, not a complete verified corresponding-source archive. See <a href="NOTICE.txt">the notice</a> for remaining work and <a href="verify-build.py">the verification script</a>.</aside><p><a href="https://github.com/img2vid/img2vid.github.io/issues">Contact the maintainer about source or licensing.</a></p></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FFmpeg license and source code · img2vid</title>
+  <meta name="description" content="Download the FFmpeg 5.1.4 WebAssembly source, linked libraries, scripts and license notices for img2vid video tools.">
+  <link rel="icon" href="../toolbox/logo.svg">
+  <link rel="stylesheet" href="../toolbox/base.css">
+  <script src="../toolbox/theme.js"></script>
+  <style>
+    main, header .top { max-width: 760px }
+    main { padding: clamp(28px, 6vw, 60px) 0; line-height: 1.65; overflow-wrap: anywhere }
+    h1, h2 { line-height: 1.17; letter-spacing: -.035em }
+    h1 { font-size: clamp(1.85rem, 5vw, 2.6rem) }
+    h2 { font-size: 1.35rem }
+    p { margin-top: .8rem }
+    main a:not(.action) { color: var(--accent); text-decoration: underline; text-underline-offset: .17em }
+    main a:not(.action):hover { text-decoration-thickness: 2px }
+    .download { margin: 1.7rem 0 2.2rem; padding: clamp(16px, 4vw, 26px); border-radius: 16px;
+                background: var(--aside); border: 1px solid var(--rule) }
+    .action { margin: 1.1rem 0 .4rem }
+    .meta, .credit { font-size: .9rem; color: var(--muted) }
+    .meta a { display: inline-block; margin-right: 1rem }
+    ul { padding-left: 1.3em }
+    li { margin: .6rem 0 }
+    details { margin: 1.8rem 0; padding: 1rem 0; border-block: 1px solid var(--rule) }
+    summary { cursor: pointer; font-weight: 650 }
+    code { font-size: .92em }
+    .hash { display: block; user-select: all; font-size: .81rem }
+    @media (max-width: 420px) { .action { padding-inline: 12px; width: 100% } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="../" aria-label="img2vid home"><img src="../toolbox/logo.svg" width="38" height="38" alt="">img<span>2</span>vid</a>
+      <nav aria-label="Site">
+        <a class="nav-link" href="../">All tools</a>
+        <button class="icon-btn" data-theme-toggle aria-label="Toggle dark mode"></button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>FFmpeg license and source code</h1>
+    <p>Our video tools run FFmpeg 5.1.4 in your browser. This WebAssembly build
+      includes x264 and x265 and is distributed under the
+      <a href="GPL-2.0.txt">GNU General Public License, version 2 or later</a>.</p>
+
+    <section class="download" aria-labelledby="source">
+      <h2 id="source">Get the source code</h2>
+      <p>The free download includes FFmpeg, the WebAssembly port, linked libraries,
+        JavaScript sources and build scripts. You can use the tools without downloading this archive.</p>
+      <a class="action" href="ffmpeg-core-0.12.10-source.tar.xz" download>
+        <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        Download source (36.1 MiB)
+      </a>
+      <p class="meta">TAR.XZ archive · <a href="BUILD.txt">Build instructions</a><a href="SHA256SUMS" download>SHA-256 checksum</a></p>
+    </section>
+
+    <h2>Component licenses</h2>
+    <ul>
+      <li><a href="GPL-2.0.txt">GPL version 2 or later</a> covers the compiled FFmpeg core.
+        You may copy, modify and redistribute it under those terms.</li>
+      <li><a href="MIT.txt">MIT</a> covers the ffmpeg.wasm JavaScript wrapper and utility,
+        copyright © 2019 Jerome Wu.</li>
+      <li><a href="LGPL-2.1.txt">LGPL version 2.1</a> applies to individual components,
+        including FriBidi. The archive preserves the original license notices for each library.</li>
+    </ul>
+    <p><a href="NOTICE.txt">Third-party notices</a> · <a href="DEPENDENCIES.txt">Library and runtime credits</a></p>
+
+    <details>
+      <summary>Build details and file verification</summary>
+      <p>The loader and WebAssembly files match the single-threaded UMD files in both
+        <code>@ffmpeg/core</code> 0.12.9 and 0.12.10. The source uses the
+        <a href="https://github.com/ffmpegwasm/ffmpeg.wasm/tree/71aa99d37c02a7b4c435275ca9ef50e612f6efa1">0.12.10 release</a>
+        with Emscripten 3.1.40. The core reports <code>--enable-gpl</code> and
+        <code>--disable-pthreads</code>.</p>
+      <p>Source archive SHA-256</p>
+      <code class="hash">95c1e8a7962a11f3933166903f7082e54536d3a4bfdd506f691c2a275c171c71</code>
+      <p><a href="sources.json">Source revisions</a> ·
+        <a href="https://github.com/img2vid/img2vid.github.io/actions/workflows/ffmpeg-source-audit.yml">Package and archive checks</a></p>
+    </details>
+
+    <p class="credit"><a href="https://ffmpeg.org/">FFmpeg</a> © 2000–2023 the FFmpeg developers.
+      FFmpeg is a trademark of Fabrice Bellard. FFmpeg and
+      <a href="https://github.com/ffmpegwasm/ffmpeg.wasm">ffmpeg.wasm</a> are provided without warranty.</p>
+    <p class="credit"><a href="https://github.com/img2vid/img2vid.github.io/issues">Report a problem with the source download</a></p>
+  </main>
+</body>
+</html>
