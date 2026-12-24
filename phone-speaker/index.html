@@ -138,14 +138,15 @@
         <p id="answerError" role="alert"></p>
       </div>
       <div id="playback" hidden>
-        <audio id="audio" playsinline></audio>
+        <audio id="audio" playsinline preload="none"></audio>
         <button id="playAudio" class="action"><svg class="ic" aria-hidden="true"><use href="#play"/></svg><span>Play audio</span></button>
         <label id="volumeBox" for="loudness"><svg class="ic" aria-hidden="true"><use href="#volume"/></svg>
           <input type="range" min="0" max="100" value="100" id="loudness" aria-label="Playback volume">
           <output id="amount" for="loudness">100%</output>
         </label>
         <p class="small" id="hardware" hidden>Use your phone’s volume buttons.</p>
-        <label class="check" id="wakeOption" hidden><input type="checkbox" id="wake">Keep screen awake</label>
+        <p class="small">Screen-off listening: start audio, then lock your phone. On supported browsers, use the lock-screen or notification media controls to pause and resume.</p>
+        <label class="check" id="wakeOption" hidden><input type="checkbox" id="wake">Keep screen awake (optional fallback)</label>
         <p class="small" id="wakeError" role="status"></p>
       </div>
       <button id="leave" class="plain">Cancel</button>
@@ -169,8 +170,10 @@
     <button id="test" class="secondary">Test this browser</button>
     <p id="testStatus" role="status">Checks the room service and sends silent audio within this browser. Does not capture your screen or test other devices.</p>
   </div>
+  <h3>Can I listen with the screen off?</h3>
+  <p>Start audible playback, leave Keep screen awake unchecked, then lock the phone. If your browser supports media notifications, use its Play and Pause controls without reopening the page. Keep the browser running. On Android, if playback stops, check whether your browser is restricted under Settings → Apps → your browser → Battery; allow background battery use if available. Some phones and browsers suspend WebRTC while locked, so uninterrupted screen-off playback cannot be guaranteed. If playback cannot resume, unlock the phone and reconnect; the optional Keep screen awake checkbox is a fallback.</p>
   <h3>Can I use several phones?</h3>
-  <p>Yes. Repeat the phone steps with the same room code for each one. Timing can differ slightly between phones. Locking a phone or switching apps may interrupt playback.</p>
+  <p>Yes. Repeat the phone steps with the same room code for each one. Timing can differ slightly between phones.</p>
   <h3>What is shared?</h3>
   <p>The browser needs screen-sharing permission to capture sound. The page disables video and sends only audio over a direct, encrypted WebRTC connection. System audio can include calls and notifications. End the room or use the browser’s stop-sharing control to stop capture.</p>
   <p>Room codes use PeerServer Cloud for connection details and Google STUN for network discovery. Manual codes work without either service. This page creates the QR code locally and does not record audio.</p>
