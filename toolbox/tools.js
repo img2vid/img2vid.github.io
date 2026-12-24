@@ -1,6 +1,8 @@
 // Add a directory only when its page is available. Paths are case-sensitive.
 // First category controls the tile colour. Search also matches every alias.
 window.toolDirectory = [
+  {path:'phone-speaker', name:'Phone Speaker', type:['Audio'], icon:'sound',
+    info:'Play PC audio through one or more phones over Wi-Fi.', terms:'stream share send listen music speaker speakers use smartphone as wireless wifi computer laptop desktop sound phone android iphone mobile web qr code system tab Windows cast broadcast multiroom WebRTC'},
   {path:'flipbook-maker', name:'Flipbook Maker', type:['PDF','Image','Text','Files','Video','Audio'], icon:'book',
     info:'Turn any file into an interactive page-turning book and export it offline.', terms:'flipbook flip book maker digital book page turn animation HTML offline pdf docx pptx xlsx epub images photo album magazine catalogue catalog ebook presentation document media archive attachment'},
   {path:'pdf-print-layout', name:'PDF Print Layout', type:['PDF'], icon:'convert',

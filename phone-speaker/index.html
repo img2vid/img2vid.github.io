@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phone Speaker — Play PC audio on your phone | img2vid</title>
+  <meta name="description" content="Use your phone as a wireless PC speaker. Share browser tab or system audio with one or more smartphones over Wi-Fi. No APK or desktop installation required.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'self' wss://0.peerjs.com; media-src 'self' blob:; img-src 'self' data:">
+  <link rel="canonical" href="https://img2vid.github.io/phone-speaker/">
+  <link rel="icon" href="/toolbox/logo.svg">
+  <link rel="stylesheet" href="/toolbox/base.css">
+  <link rel="stylesheet" href="speaker.css">
+  <script src="/toolbox/theme.js"></script>
+  <script defer src="vendor/qrcode.min.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></symbol>
+  <symbol id="computer" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 10h2l2-4 3 8 2-4h3"/></symbol>
+  <symbol id="mobile" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/></symbol>
+  <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q6.5 7 0 14"/></symbol>
+  <symbol id="wifi" viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".8" fill="currentColor"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9q0 1 1 1h1"/></symbol>
+  <symbol id="hash" viewBox="0 0 24 24"><path d="M10 3 6 21M18 3l-4 18M4 9h17M3 15h17"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.8 2.8 0 1 1 4 2.5q-1.2.6-1.2 2M12 17v.1"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor"/></symbol>
+</svg>
+<header><div class="wrap top">
+  <a class="brand" href="/" aria-label="img2vid home"><img src="/toolbox/logo.svg" width="38" height="38" alt="">img<span>2</span>vid</a>
+  <nav aria-label="Tools and help">
+    <a class="nav-link" href="/#all"><svg class="ic" aria-hidden="true"><use href="#grid"/></svg>All tools</a>
+    <button class="nav-link" id="openHelp"><svg class="ic" aria-hidden="true"><use href="#help"/></svg>Help</button>
+    <span class="divider"></span><button class="icon-btn" data-theme-toggle aria-label="Toggle dark mode"></button>
+  </nav>
+</div></header>
+<main class="wrap">
+  <noscript>Turn on JavaScript on both devices to use Phone Speaker.</noscript>
+  <div class="intro" id="intro">
+    <h1>Phone Speaker</h1>
+    <p>Play PC audio on one or more phones. No apps to install.</p>
+  </div>
+  <p class="notice" id="notice" role="status" hidden></p>
+  <section id="setup" class="choices" aria-label="Choose your device">
+    <article class="panel" id="sender">
+      <div class="scene"><img src="pc.svg" alt="" width="420" height="170"></div>
+      <div class="padded">
+        <h2>Send from PC</h2>
+        <p id="pickHint">Choose a tab or your entire screen, then turn on audio sharing in the browser prompt.</p>
+        <div class="option">
+          <label class="check" id="localOption"><input type="checkbox" id="quiet" checked>Mute the shared tab on this PC</label>
+          <span id="browserHint" hidden>Use Chrome or Edge on your PC.</span>
+        </div>
+        <button class="action" id="share" aria-describedby="pickHint"><svg class="ic" aria-hidden="true"><use href="#computer"/></svg><span>Share PC audio</span></button>
+      </div>
+    </article>
+    <form class="panel listen" id="join">
+      <div class="scene"><img src="phone.svg" alt="" width="420" height="170"></div>
+      <div class="padded">
+        <h2>Listen on phone</h2>
+        <p id="joinHint">Scan the QR code on your PC with your phone’s camera or enter the room code below.</p>
+        <label class="option code-box"><svg class="ic" aria-hidden="true"><use href="#hash"/></svg>
+          <input id="code" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go" placeholder="8-digit room code" aria-label="8-digit room code" aria-describedby="joinHint" maxlength="12" required>
+        </label>
+        <button class="action" id="connect"><svg class="ic" aria-hidden="true"><use href="#volume"/></svg>Connect phone</button>
+      </div>
+    </form>
+  </section>
+  <div class="tips" id="tips">
+    <p><svg class="ic" aria-hidden="true"><use href="#wifi"/></svg>For best results, use the same Wi-Fi network.</p>
+    <button class="plain" id="manualJoin">Pair manually</button>
+  </div>
+
+  <section id="host" hidden aria-label="PC audio room">
+    <div class="room-grid">
+      <section class="panel padded invite">
+        <h2 id="hostTitle" tabindex="-1">Connect your phones</h2>
+        <p id="signalStatus" role="status"></p>
+        <button class="plain" id="retry" hidden>Retry room code</button>
+        <div id="invite" hidden>
+          <canvas id="qr" role="img" aria-label="Scan with your phone to open this room"></canvas>
+          <div class="small">Room code</div>
+          <output id="roomCode" class="digits"></output>
+          <button class="plain" id="copyInvite"><svg class="ic" aria-hidden="true"><use href="#copy"/></svg><span>Copy invite link</span></button>
+          <input id="shareLink" type="text" readonly hidden aria-label="Invite link">
+        </div>
+        <details id="manualPC">
+          <summary>Pair manually</summary>
+          <p>On the phone, choose <b>Pair manually</b>. Paste its private request here.</p>
+          <textarea id="request" rows="2" aria-label="Phone request" spellcheck="false" maxlength="32000" placeholder="PHONE-…"></textarea>
+          <button class="secondary" id="respond">Create reply</button>
+          <p id="manualStatus" role="status"></p>
+          <div id="replyBox" hidden>
+            <textarea id="reply" rows="2" readonly aria-label="Private PC reply"></textarea>
+            <button class="plain" id="copyReply"><span>Copy PC reply</span></button>
+          </div>
+        </details>
+      </section>
+      <div class="room-stack">
+        <section class="panel padded broadcast">
+          <div class="row"><h2 id="source">PC audio</h2><span class="status" id="state">Live</span></div>
+          <meter id="level" min="0" max="1" value="0" aria-label="Shared audio level"></meter>
+          <p id="audioHint">Only audio goes to approved phones. Keep this page open.</p>
+          <div class="buttons">
+            <button id="pauseAll" class="secondary"><svg class="ic" aria-hidden="true"><use href="#pause"/></svg><span>Pause all</span></button>
+            <button id="end" class="danger"><svg class="ic" aria-hidden="true"><use href="#stop"/></svg>End room</button>
+          </div>
+        </section>
+        <section class="panel padded">
+          <div class="row"><h2>Phones</h2><span class="small" id="count">0 connected</span></div>
+          <p id="approveHint">Approve only numbers you can see on your phones.</p>
+          <ul id="devices" aria-live="polite"></ul>
+          <p id="empty"><svg class="ic" aria-hidden="true"><use href="#mobile"/></svg>Waiting for a phone to join</p>
+          <p id="deviceMessage" role="status"></p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section id="listener" class="panel listen" aria-label="Phone playback" hidden>
+    <div class="scene"><img src="phone.svg" alt="" width="420" height="170"></div>
+    <div class="padded">
+      <h2 id="phoneTitle" tabindex="-1">Connecting…</h2>
+      <p id="phoneStatus" role="status"></p>
+      <div id="pinBox" hidden>
+        <div class="small">Device number for this room</div>
+        <output id="pin" class="digits"></output>
+      </div>
+      <div id="manualPhone" hidden>
+        <textarea readonly id="offer" rows="2" aria-label="Private phone request"></textarea>
+        <button class="secondary" id="copyOffer"><span>Copy phone request</span></button>
+        <p>Copy the PC’s reply back here within three minutes. Keep both codes private.</p>
+        <textarea id="answer" rows="2" spellcheck="false" aria-label="PC reply" maxlength="32000" placeholder="PC-…"></textarea>
+        <button class="action" id="submitReply">Connect phone</button>
+        <p id="answerError" role="alert"></p>
+      </div>
+      <div id="playback" hidden>
+        <audio id="audio" playsinline></audio>
+        <button id="playAudio" class="action"><svg class="ic" aria-hidden="true"><use href="#play"/></svg><span>Play audio</span></button>
+        <label id="volumeBox" for="loudness"><svg class="ic" aria-hidden="true"><use href="#volume"/></svg>
+          <input type="range" min="0" max="100" value="100" id="loudness" aria-label="Playback volume">
+          <output id="amount" for="loudness">100%</output>
+        </label>
+        <p class="small" id="hardware" hidden>Use your phone’s volume buttons.</p>
+        <label class="check" id="wakeOption" hidden><input type="checkbox" id="wake">Keep screen awake</label>
+        <p class="small" id="wakeError" role="status"></p>
+      </div>
+      <button id="leave" class="plain">Cancel</button>
+    </div>
+  </section>
+  <p class="privacy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 12l2.5 2.5 4.5-5"/></svg>Only audio is shared. Your screen stays on your PC.</p>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="row"><h2 id="guideTitle">Phone Speaker help</h2><button class="icon-btn" id="closeHelp" aria-label="Close help"><svg class="ic" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <h3>How do I connect?</h3>
+  <ol>
+    <li>Use Chrome or Edge on your PC. Click <b>Share PC audio</b>. Pick a tab playing audio and enable <b>Share tab audio</b>. For desktop apps on Windows, choose <b>Entire Screen</b> and enable <b>Share system audio</b> if available.</li>
+    <li>On each phone, scan the QR code or open this page, enter the room code and tap <b>Connect phone</b>.</li>
+    <li>Check the four digits on the phone and click <b>Allow</b> next to that number on the PC. Tap <b>Play audio</b> on the phone if prompted.</li>
+  </ol>
+  <h3>Why is there no sound?</h3>
+  <p>Check the PC’s audio level meter, the source player and the phone’s media volume. Some browsers, operating systems and protected players limit audio capture. If system audio is missing, share a specific browser tab. The option to mute local playback applies only to supported tabs.</p>
+  <h3>What if pairing fails?</h3>
+  <p>Keep both pages open on the same non-guest Wi-Fi. Allow local network access if your browser asks. If room codes are unavailable, use <b>Pair manually</b> on both devices and exchange the two long codes privately. These codes contain network connection details. Networks that isolate devices can prevent either method from working.</p>
+  <div class="test">
+    <button id="test" class="secondary">Test this browser</button>
+    <p id="testStatus" role="status">Checks the room service and sends silent audio within this browser. Does not capture your screen or test other devices.</p>
+  </div>
+  <h3>Can I use several phones?</h3>
+  <p>Yes. Repeat the phone steps with the same room code for each one. Timing can differ slightly between phones. Locking a phone or switching apps may interrupt playback.</p>
+  <h3>What is shared?</h3>
+  <p>The browser needs screen-sharing permission to capture sound. The page disables video and sends only audio over a direct, encrypted WebRTC connection. System audio can include calls and notifications. End the room or use the browser’s stop-sharing control to stop capture.</p>
+  <p>Room codes use PeerServer Cloud for connection details and Google STUN for network discovery. Manual codes work without either service. This page creates the QR code locally and does not record audio.</p>
+</dialog>
+<footer class="wrap"><span>Made with <span class="heart">♥</span> by Aishik Dutta</span><a href="https://github.com/img2vid/img2vid.github.io/tree/main/phone-speaker">GitHub</a></footer>
+</body>
+</html>

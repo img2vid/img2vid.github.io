@@ -12,6 +12,12 @@
 
 <h2 align="center">🎬 <strong>Media & Video Creation</strong></h2>
 
+### 🔊 [Phone Speaker](https://img2vid.github.io/phone-speaker/)
+
+Use one or more phones as wireless speakers without installing an app. In desktop Chrome or Edge, choose **Share PC audio** and enable tab audio or system audio in the browser picker. Scan the QR code on each phone, then approve its four-digit number on the PC.
+
+This static page uses PeerServer Cloud for room discovery, Google STUN for connectivity and a direct WebRTC connection per phone. Only an approved connection gets an audio track. A manual exchange of WebRTC connection details is available if the room service is blocked. Use the same non-guest Wi-Fi for best results. No media relay is configured, and timing may vary across phones.
+
 ### 🎥 <strong>img2vid</strong> <sub><i>Bulk Images + Audio to Video Converter</i></sub>
 > **🔗 Repository:** <a href="https://img2vid.github.io" target="_blank">img2vid.github.io</a> | **🏷️ Category:** <code>Media Processing</code>
 
