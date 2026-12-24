@@ -265,7 +265,7 @@ async function addPhone(session, id, sdp, signal) {
       },
       onControl(message) {
         if (message === 'left') return link.end();
-        if (!member.approved && /^resume-\\d{40}$/.test(message) && member.approve && !member.approve.disabled) {
+        if (!member.approved && /^resume-[0-9]{40}$/.test(message) && member.approve && !member.approve.disabled) {
           const token = message.slice(7);
           const prior = [...session.members].find(m => m !== member && m.approved && m.resumeToken === token);
           if (prior) {
@@ -516,10 +516,11 @@ function onControl(session, message) {
       phoneStatus('Restoring approval…', 'Reconnecting to your PC.');
       session.link.send('resume-' + session.resumeToken);
     } else phoneStatus('Waiting for approval', 'Click Allow next to this number on your PC.');
-  } else if (/^resume-key-\\d{40}$/.test(message)) {
+  } else if (/^resume-key-[0-9]{40}$/.test(message)) {
     session.resumeToken = message.slice(11);
   } else if (message === 'resume-denied') {
     session.resumeToken = null;
+    session.retryCount = 0;
     phoneStatus('Waiting for approval', 'Click Allow next to this number on your PC.');
   } else if (message === 'approved' && session.pin && !session.approved) {
     session.approved = true;
