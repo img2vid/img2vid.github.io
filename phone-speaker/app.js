@@ -531,6 +531,7 @@ function onControl(session, message) {
     $('pinBox').hidden = true;
     $('playback').hidden = false;
     $('leave').textContent = 'Disconnect';
+    updateWakeLock();
     playbackStatus();
     play();
   } else if (['live','paused'].includes(message)) {
@@ -548,7 +549,7 @@ async function join(code, recovery = {}) {
   audio.muted = recovery.muted || false;
   $('manualPhone').hidden = $('pinBox').hidden = $('playback').hidden = true;
   $('answerError').textContent = $('wakeError').textContent = '';
-  $('wake').checked = false;
+  $('wake').checked = true;
   $('leave').textContent = 'Cancel';
   $('submitReply').disabled = false;
   phoneStatus('Connecting…', manual ? 'Preparing your private request…' : 'Looking for your PC…');
@@ -704,11 +705,16 @@ async function updateWakeLock() {
   try {
     const lock = await navigator.wakeLock.request('screen');
     if (phone !== session || !$('wake').checked || document.hidden) await lock.release();
-    else session.lock = lock;
+    else {
+      session.lock = lock;
+      lock.addEventListener('release', () => {
+        if (phone === session && session.lock === lock) session.lock = null;
+      });
+    }
   } catch {
     if (phone === session) {
       $('wake').checked = false;
-      $('wakeError').textContent = 'Optional screen wake lock is unavailable. You can still try listening with the screen off.';
+      $('wakeError').textContent = 'Could not keep the screen awake. Check your browser or battery settings and enable the option again.';
     }
   } finally {
     session.asking = false;
