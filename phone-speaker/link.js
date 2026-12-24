@@ -73,7 +73,7 @@ export class Signalling {
 
   connectionId(other) {
     // Both endpoints derive the same per-phone ID, including during a self-test.
-    return 'dc_' + [this.id, other].sort().join('_');
+    return 'dc_i2v' + [this.id, other].sort()[0].slice(-12);
   }
 
   send(type, dst, sdp) {

@@ -1,7 +1,22 @@
-import { digits, phoneId, Signalling, SpeakerLink, pack, unpack } from './link.js';
+import { phoneId, Signalling, SpeakerLink, pack, unpack } from './link.js';
 
-// Check the room service separately, with a random probe instead of an SDP.
-function checkService() {
+// Check the room service using valid session descriptions without network candidates.
+async function checkService() {
+  const caller = new RTCPeerConnection();
+  const callee = new RTCPeerConnection();
+  let offer, answer;
+  try {
+    caller.addTransceiver('audio', {direction:'recvonly'});
+    caller.createDataChannel('img2vid-speaker-v1');
+    offer = await caller.createOffer();
+    await callee.setRemoteDescription(offer);
+    callee.getTransceivers()[0].direction = 'sendonly';
+    answer = await callee.createAnswer();
+  } finally {
+    caller.close();
+    callee.close();
+  }
+
   return new Promise(resolve => {
     const peers = [];
     let stage = 'opening a secure connection';
@@ -12,7 +27,6 @@ function checkService() {
     };
     const failed = () => finish('Room codes failed while ' + stage + '. Try manual pairing.');
     const timer = setTimeout(failed, 12000);
-    const nonce = digits(16);
     function open(id, onOpen, onMessage) {
       const peer = new Signalling(id, { onOpen, onMessage, onClose: failed });
       peers.push(peer);
@@ -24,14 +38,14 @@ function checkService() {
       stage = 'connecting a second device';
       open(source, () => {
         stage = 'sending the request';
-        peers[1].send('OFFER', destination, nonce);
+        peers[1].send('OFFER', destination, offer.sdp);
       }, (type, src, text) => {
-        if (type === 'ANSWER' && src === destination && text === nonce) finish('The room service responded.');
+        if (type === 'ANSWER' && src === destination && text === answer.sdp) finish('The room service responded.');
       });
     }, (type, src, text) => {
-      if (type === 'OFFER' && src === source && text === nonce) {
+      if (type === 'OFFER' && src === source && text === offer.sdp) {
         stage = 'returning the reply';
-        peers[0].send('ANSWER', source, nonce);
+        peers[0].send('ANSWER', source, answer.sdp);
       }
     });
   });

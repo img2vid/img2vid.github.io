@@ -104,7 +104,7 @@ async function test(browser) {
 
   const first = await manual(one);
   console.log('Manual pairing passed with real audio-only playback');
-  if (result.includes('room service responded')) {
+  if (await desktop.isVisible('#invite') || result.includes('room service responded')) {
     await desktop.waitForSelector('#invite');
     assert.ok(await desktop.isVisible('#qr'));
     const code = await desktop.innerText('#roomCode');
