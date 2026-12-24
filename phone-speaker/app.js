@@ -353,6 +353,7 @@ function endPhone(reason = 'left') {
   session.signalling?.close();
   session.link?.end(reason, reason === 'left');
   session.lock?.release().catch(() => {});
+  clearMediaSession();
   audio.pause();
   audio.srcObject = null;
   audio.muted = false;
@@ -366,31 +367,84 @@ function phoneStatus(title, text) {
   $('phoneStatus').textContent = text;
 }
 
+// Expose the actual incoming audio as a live media session to Android/iOS.
+function setupMediaSession() {
+  const media = navigator.mediaSession;
+  if (!media) return;
+  try {
+    if (typeof MediaMetadata !== 'undefined') {
+      media.metadata = new MediaMetadata({ title: 'Live PC audio', artist: 'Phone Speaker', album: 'img2vid' });
+    }
+  } catch {}
+  const actions = {
+    play: () => {
+      if (!phone?.approved) return;
+      phone.userPaused = false;
+      audio.muted = false;
+      play();
+    },
+    pause: () => {
+      if (!phone?.approved) return;
+      phone.userPaused = true;
+      audio.pause();
+      playbackStatus();
+    },
+    stop: () => endPhone()
+  };
+  for (const [action, handler] of Object.entries(actions)) {
+    try { media.setActionHandler(action, handler); } catch {}
+  }
+}
+
+function clearMediaSession() {
+  const media = navigator.mediaSession;
+  if (!media) return;
+  for (const action of ['play', 'pause', 'stop']) {
+    try { media.setActionHandler(action, null); } catch {}
+  }
+  try { media.metadata = null; media.playbackState = 'none'; } catch {}
+}
+
+function restorePlayback() {
+  const session = phone;
+  if (!session?.approved || !session.stream || session.userPaused || session.blocked || session.offline) return;
+  if (audio.paused) play();
+}
+
 function playbackStatus() {
   if (!phone?.approved) return;
   const waiting = audio.paused || phone.blocked;
   const muted = audio.muted || audio.volume === 0;
   const pin = 'Phone ' + phone.pin;
+  try {
+    if (navigator.mediaSession) navigator.mediaSession.playbackState = waiting ? 'paused' : 'playing';
+  } catch {}
   button('playAudio', waiting ? 'play' : 'volume', waiting ? 'Play audio' : muted ? 'Unmute phone' : 'Mute phone');
   if (phone.offline) phoneStatus('Reconnecting…', 'Keep both devices on the same network.');
   else if (phone.paused) phoneStatus('Paused on PC', pin + ' is connected. Resume audio on your PC.');
-  else if (waiting) phoneStatus('Ready to play', 'Tap Play audio to start the speaker.');
+  else if (waiting) phoneStatus('Ready to play', phone.userPaused ? 'Playback paused on this phone. Tap Play audio to resume.' : 'Tap Play audio to start the speaker.');
   else if (muted) phoneStatus('Phone muted', pin + ' is still connected.');
-  else phoneStatus('Playing PC audio', pin + ' · Keep this page open while listening.');
+  else phoneStatus('Playing PC audio', pin + ' · You can try locking your screen. Keep the browser open.');
   phone.link.send(waiting ? 'waiting' : muted ? 'silent' : 'playing');
 }
 
 async function play() {
   const session = phone;
-  if (!session?.approved || !session.stream) return;
+  if (!session?.approved || !session.stream || session.userPaused || session.starting) return;
+  session.starting = true;
   if (audio.srcObject !== session.stream) audio.srcObject = session.stream;
   session.blocked = false;
   try {
     await audio.play();
   } catch {
     session.blocked = true;
+  } finally {
+    session.starting = false;
   }
-  if (phone === session) playbackStatus();
+  if (phone === session) {
+    if (session.userPaused) audio.pause();
+    playbackStatus();
+  }
 }
 
 function onControl(session, message) {
@@ -402,6 +456,7 @@ function onControl(session, message) {
     phoneStatus('Waiting for approval', 'Click Allow next to this number on your PC.');
   } else if (message === 'approved' && session.pin && !session.approved) {
     session.approved = true;
+    setupMediaSession();
     session.link.deadline(0);
     $('pinBox').hidden = true;
     $('playback').hidden = false;
@@ -439,11 +494,17 @@ async function join(code) {
       onAudio(stream) {
         if (phone !== session) return;
         session.stream = stream;
+        for (const track of stream.getAudioTracks()) {
+          track.addEventListener('unmute', () => { if (phone === session) restorePlayback(); });
+        }
         if (session.approved) play();
       },
       onNetwork(online) {
         session.offline = !online;
-        if (session === phone) playbackStatus();
+        if (session === phone) {
+          playbackStatus();
+          if (online) restorePlayback();
+        }
       },
       onControl(message) { onControl(session, message); },
       onEnd(reason) { if (phone === session) endPhone(reason); }
@@ -532,6 +593,7 @@ audio.onerror = () => {
 $('playAudio').onclick = () => {
   if (!phone?.approved) return;
   if (audio.paused || phone.blocked) {
+    phone.userPaused = false;
     play();
   } else if (audio.muted || audio.volume === 0) {
     audio.muted = false;
@@ -575,7 +637,7 @@ async function updateWakeLock() {
   } catch {
     if (phone === session) {
       $('wake').checked = false;
-      $('wakeError').textContent = 'Keep the screen on manually. Screen lock is unavailable.';
+      $('wakeError').textContent = 'Optional screen wake lock is unavailable. You can still try listening with the screen off.';
     }
   } finally {
     session.asking = false;
@@ -584,7 +646,13 @@ async function updateWakeLock() {
 
 $('wakeOption').hidden = !navigator.wakeLock;
 $('wake').onchange = updateWakeLock;
-document.addEventListener('visibilitychange', updateWakeLock);
+document.addEventListener('visibilitychange', () => {
+  updateWakeLock();
+  // Do not pause, close the peer, or request a screen wake lock on lock.
+  if (!document.hidden) restorePlayback();
+});
+window.addEventListener('pageshow', restorePlayback);
+document.addEventListener('resume', restorePlayback);
 window.addEventListener('pagehide', () => {
   captureAttempt++;
   endRoom();
