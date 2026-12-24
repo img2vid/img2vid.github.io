@@ -160,7 +160,11 @@ export class SpeakerLink {
       if (state === 'disconnected') {
         onNetwork?.(false);
         clearTimeout(this.grace);
-        this.grace = setTimeout(() => this.end('lost'), 13000);
+        // A sleeping phone or a Wi-Fi transition can temporarily interrupt ICE.
+        // Do not tear down a still-recoverable peer after only a few seconds.
+        this.grace = setTimeout(() => {
+          if (!this.closed && this.pc.connectionState === 'disconnected') this.end('lost');
+        }, this.ready ? 60000 : 13000);
       } else if (state === 'connected') {
         clearTimeout(this.grace);
         onNetwork?.(true);
