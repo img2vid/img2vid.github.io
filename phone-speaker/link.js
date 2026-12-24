@@ -30,7 +30,7 @@ export class Signalling {
 
   connect() {
     this.close();
-    const params = new URLSearchParams({ key: 'peerjs', id: this.id, token: this.token });
+    const params = new URLSearchParams({ key: 'peerjs', id: this.id, token: this.token, version: '1.5.5' });
     let socket;
     try {
       socket = new WebSocket(signalURL + '?' + params);
@@ -62,14 +62,28 @@ export class Signalling {
         this.onOpen();
       } else if (this.ready && typeof src === 'string') {
         if (type === 'EXPIRE') this.onMessage(type, src);
-        if (payload?.protocol === PROTOCOL) this.onMessage(type, src, payload.sdp);
+        if (payload?.connectionId === this.connectionId(src)) {
+          this.onMessage(type, src, payload.sdp?.sdp);
+        } else if (payload?.protocol === PROTOCOL && typeof payload.sdp === 'string') {
+          this.onMessage(type, src, payload.sdp);
+        }
       }
     };
   }
 
+  connectionId(other) {
+    // Both endpoints derive the same per-phone ID, including during a self-test.
+    return 'dc_' + [this.id, other].sort().join('_');
+  }
+
   send(type, dst, sdp) {
     if (!this.ready || this.socket?.readyState !== WebSocket.OPEN) return false;
-    this.socket.send(JSON.stringify({ type, dst, payload: { protocol: PROTOCOL, sdp } }));
+    const payload = {
+      type: 'data', connectionId: this.connectionId(dst),
+      label: PROTOCOL, reliable: true, serialization: 'none',
+      sdp: { type: type.toLowerCase(), sdp }
+    };
+    this.socket.send(JSON.stringify({ type, dst, payload }));
     return true;
   }
 

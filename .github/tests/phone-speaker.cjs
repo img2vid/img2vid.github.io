@@ -12,6 +12,33 @@ async function test(browser) {
   const errors = [];
   for (const page of [desktop, one, two]) {
     page.on('pageerror', error => errors.push(error.name));
+    page.on('websocket', socket => {
+      // Log message formats only, never addresses or pairing data.
+      socket.on('framereceived', ({payload}) => {
+        try {
+          const msg = JSON.parse(payload);
+          if (msg.type !== 'HEARTBEAT') console.log('Signalling', msg.type, Object.keys(msg.payload || {}).join(','));
+        } catch {}
+      });
+    });
+    await page.addInitScript(() => {
+      window.links = [];
+      window.RTCPeerConnection = class extends RTCPeerConnection {
+        constructor(options) { super(options); window.links.push(this); }
+      };
+      window.reportAudio = async () => {
+        const counts = [];
+        for (const pc of window.links) {
+          if (pc.signalingState === 'closed') continue;
+          const stats = await pc.getStats();
+          for (const item of stats.values()) {
+            if (item.type === 'inbound-rtp') counts.push({ received: item.packetsReceived });
+            if (item.type === 'outbound-rtp') counts.push({ sent: item.packetsSent });
+          }
+        }
+        return counts;
+      };
+    });
     page.setDefaultTimeout(22000);
   }
   await desktop.addInitScript(() => {
@@ -19,6 +46,11 @@ async function test(browser) {
       const context = new AudioContext();
       await context.resume();
       const silent = context.createMediaStreamDestination();
+      const silence = context.createBufferSource();
+      silence.buffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
+      silence.loop = true;
+      silence.connect(silent);
+      silence.start();
       const blank = document.createElement('canvas').captureStream(1);
       window.source = new MediaStream([...silent.stream.getTracks(), ...blank.getTracks()]);
       window.keepAlive = [context, silent, blank];
@@ -48,6 +80,11 @@ async function test(browser) {
     await page.waitForFunction(() => document.querySelector('#audio').srcObject);
     if (await page.evaluate(() => document.querySelector('#audio').paused)) await page.click('#playAudio');
     await page.waitForFunction(() => document.querySelector('#audio').currentTime > 0);
+    try {
+      await page.waitForFunction(async () => (await reportAudio()).some(item => item.received > 0), null, { timeout: 5000 });
+    } finally {
+      console.log('Audio traffic', await desktop.evaluate(() => reportAudio()), await page.evaluate(() => reportAudio()));
+    }
     assert.deepEqual(await page.evaluate(() => document.querySelector('#audio').srcObject.getTracks().map(t => t.kind)), ['audio']);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     return row;

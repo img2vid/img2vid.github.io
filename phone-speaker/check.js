@@ -37,16 +37,23 @@ function checkService() {
   });
 }
 
-// An unconnected destination supplies a silent live track. Check for received
+// A zero-filled buffer supplies a silent live track. Check for received
 // RTP packets after approval without requesting screen or microphone access.
 async function checkAudio() {
   const context = new AudioContext();
+  const player = new Audio();
+  player.muted = true;
   const links = [];
   let track, timer;
   let stage = 'starting the audio engine';
   const failed = () => 'Audio test stopped while ' + stage + '.';
   try {
     const destination = context.createMediaStreamDestination();
+    const silence = context.createBufferSource();
+    silence.buffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
+    silence.loop = true;
+    silence.connect(destination);
+    silence.start();
     [track] = destination.stream.getAudioTracks();
     const run = async () => {
       await context.resume();
@@ -60,7 +67,10 @@ async function checkAudio() {
       const receiver = new SpeakerLink({
         ...options,
         onControl(message) { if (message === 'test') ready(); },
-        onAudio(stream) { remote = stream; }
+        onAudio(stream) {
+          remote = player.srcObject = stream;
+          player.play().catch(() => {});
+        }
       });
       links.push(receiver);
       const offer = pack('offer', await receiver.offer());
@@ -76,9 +86,13 @@ async function checkAudio() {
       }
       stage = 'attaching the silent track';
       await sender.approve(track);
-      stage = 'waiting for audio packets';
+      stage = 'starting the audio sender';
       for (let i = 0; i < 32 && !receiver.closed; i++) {
         await new Promise(resolve => setTimeout(resolve, 125));
+        const outgoing = await sender.pc.getStats();
+        for (const data of outgoing.values()) {
+          if (data.type === 'outbound-rtp' && data.packetsSent > 0) stage = 'receiving audio packets';
+        }
         const stats = await receiver.pc.getStats();
         for (const data of stats.values()) {
           if (data.type === 'inbound-rtp' && (data.kind || data.mediaType) === 'audio' && data.packetsReceived > 0) {
@@ -94,6 +108,8 @@ async function checkAudio() {
     return failed();
   } finally {
     clearTimeout(timer);
+    player.pause();
+    player.srcObject = null;
     track?.stop();
     for (const link of links) link.end();
     context.close().catch(() => {});
