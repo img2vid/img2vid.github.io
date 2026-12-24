@@ -1,0 +1,26 @@
+name: Phone Speaker browser test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'phone-speaker/**'
+      - '.github/tests/phone-speaker.cjs'
+      - '.github/workflows/phone-speaker.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install browser test driver
+        run: npm install --prefix "$RUNNER_TEMP/driver" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Check audio-only pairing and multiple receivers in Chrome
+        run: |
+          python3 -m http.server 8031 --bind 127.0.0.1 > /dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          NODE_PATH="$RUNNER_TEMP/driver/node_modules" node .github/tests/phone-speaker.cjs

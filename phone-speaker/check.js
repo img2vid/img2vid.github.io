@@ -1,45 +1,56 @@
 import { digits, phoneId, Signalling, SpeakerLink, pack, unpack } from './link.js';
 
-// Check the room service independently from the local WebRTC stack.
-// No media, SDP, room codes or user details are included in the probe.
+// Check the room service separately, with a random probe instead of an SDP.
 function checkService() {
   return new Promise(resolve => {
     const peers = [];
-    const finish = ok => {
+    let stage = 'opening a secure connection';
+    const finish = message => {
       clearTimeout(timer);
       for (const peer of peers) peer.close();
-      resolve(ok);
+      resolve(message);
     };
-    const timer = setTimeout(() => finish(false), 12000);
+    const failed = () => finish('Room codes failed while ' + stage + '. Try manual pairing.');
+    const timer = setTimeout(failed, 12000);
     const nonce = digits(16);
     function open(id, onOpen, onMessage) {
-      const peer = new Signalling(id, { onOpen, onMessage, onClose: () => finish(false) });
+      const peer = new Signalling(id, { onOpen, onMessage, onClose: failed });
       peers.push(peer);
       peer.connect();
     }
     const destination = phoneId();
     const source = phoneId();
     open(destination, () => {
-      open(source, () => peers[1].send('OFFER', destination, nonce), (type, src, text) => {
-        if (type === 'ANSWER' && src === destination && text === nonce) finish(true);
+      stage = 'connecting a second device';
+      open(source, () => {
+        stage = 'sending the request';
+        peers[1].send('OFFER', destination, nonce);
+      }, (type, src, text) => {
+        if (type === 'ANSWER' && src === destination && text === nonce) finish('The room service responded.');
       });
     }, (type, src, text) => {
-      if (type === 'OFFER' && src === source && text === nonce) peers[0].send('ANSWER', source, nonce);
+      if (type === 'OFFER' && src === source && text === nonce) {
+        stage = 'returning the reply';
+        peers[0].send('ANSWER', source, nonce);
+      }
     });
   });
 }
 
-// A silent, unconnected destination supplies a live audio track. Verify that
-// the browser actually receives RTP packets after approval. No device access.
+// An unconnected destination supplies a silent live track. Check for received
+// RTP packets after approval without requesting screen or microphone access.
 async function checkAudio() {
   const context = new AudioContext();
   const links = [];
   let track, timer;
+  let stage = 'starting the audio engine';
+  const failed = () => 'Audio test stopped while ' + stage + '.';
   try {
     const destination = context.createMediaStreamDestination();
     [track] = destination.stream.getAudioTracks();
     const run = async () => {
       await context.resume();
+      stage = 'preparing a direct connection';
       let ready;
       const channel = new Promise(resolve => { ready = resolve; });
       const options = { manual: true, onReady() {}, onControl() {}, onEnd() {} };
@@ -55,20 +66,32 @@ async function checkAudio() {
       const offer = pack('offer', await receiver.offer());
       const answer = pack('answer', await sender.answer(unpack('offer', offer)));
       await receiver.accept(unpack('answer', answer));
+      if (!links.some(link => /^a=candidate:/m.test(link.pc.localDescription.sdp))) {
+        return 'This browser provided no direct WebRTC network routes. Check local network permissions or try another network.';
+      }
+      stage = 'connecting the two local WebRTC endpoints';
       await channel;
-      if (sender.sender.track || !remote?.getAudioTracks().length || remote.getVideoTracks().length) return false;
+      if (sender.sender.track || !remote?.getAudioTracks().length || remote.getVideoTracks().length) {
+        return 'The browser could not set up a receive-only audio track.';
+      }
+      stage = 'attaching the silent track';
       await sender.approve(track);
-      for (let i = 0; i < 24 && !receiver.closed; i++) {
+      stage = 'waiting for audio packets';
+      for (let i = 0; i < 32 && !receiver.closed; i++) {
         await new Promise(resolve => setTimeout(resolve, 125));
         const stats = await receiver.pc.getStats();
         for (const data of stats.values()) {
-          if (data.type === 'inbound-rtp' && data.kind === 'audio' && data.packetsReceived > 0) return true;
+          if (data.type === 'inbound-rtp' && (data.kind || data.mediaType) === 'audio' && data.packetsReceived > 0) {
+            return 'This browser received the silent test audio.';
+          }
         }
       }
-      return false;
+      return failed();
     };
-    const limit = new Promise(resolve => { timer = setTimeout(() => resolve(false), 12000); });
+    const limit = new Promise(resolve => { timer = setTimeout(() => resolve(failed()), 14000); });
     return await Promise.race([run(), limit]);
+  } catch {
+    return failed();
   } finally {
     clearTimeout(timer);
     track?.stop();
@@ -81,9 +104,11 @@ export async function checkBrowser(button, output) {
   button.disabled = true;
   output.textContent = 'Testing audio and room codes…';
   try {
-    const [audio, service] = await Promise.all([checkAudio().catch(() => false), checkService().catch(() => false)]);
-    output.textContent = (audio ? 'This browser received the silent test audio.' : 'The local audio test failed. Try another browser.') +
-      (service ? ' The room service responded.' : ' The room service did not respond. Try manual pairing.');
+    const results = await Promise.all([
+      checkAudio().catch(() => 'Audio testing is unavailable in this browser.'),
+      checkService().catch(() => 'Could not check the room service.')
+    ]);
+    output.textContent = results.join(' ');
   } finally {
     button.disabled = false;
   }
