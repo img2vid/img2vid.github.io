@@ -173,7 +173,7 @@ function openRoomCode(session) {
 }
 
 function refreshCount() {
-  const count = [...room.members].filter(m => m.approved).length;
+  const count = [...room.members].filter(m => m.approved && !m.link.closed).length;
   $('count').textContent = count + ' connected';
   $('empty').hidden = !!$('devices').children.length;
 }
@@ -189,7 +189,7 @@ function updateBroadcast() {
     : 'Only audio goes to approved phones. Keep this page open.';
   button('pauseAll', paused ? 'play' : 'pause', paused ? 'Resume all' : 'Pause all');
   for (const member of room.members) {
-    if (member.approved) member.link.send(paused || track.muted ? 'paused' : 'live');
+    if (member.approved && !member.link.closed) member.link.send(paused || track.muted ? 'paused' : 'live');
   }
 }
 
@@ -210,7 +210,14 @@ function requestApproval(session, member) {
   const reject = document.createElement('button');
   reject.className = 'danger';
   reject.textContent = 'Decline';
-  reject.onclick = () => link.end(member.approved ? 'removed' : 'declined', true);
+  reject.onclick = () => {
+    member.resumeToken = null;
+    if (link.closed) {
+      session.members.delete(member);
+      member.row?.remove();
+      refreshCount();
+    } else link.end(member.approved ? 'removed' : 'declined', true);
+  };
   const approve = document.createElement('button');
   approve.className = 'secondary';
   approve.textContent = 'Allow';
@@ -220,9 +227,11 @@ function requestApproval(session, member) {
       await link.approve(session.source.audio);
       if (session !== room || link.closed) return;
       member.approved = true;
+      member.resumeToken ||= digits(40);
       approve.remove();
       reject.textContent = 'Remove';
       state.textContent = 'Connected';
+      link.send('resume-key-' + member.resumeToken);
       link.send('approved');
       updateBroadcast();
       refreshCount();
@@ -230,6 +239,7 @@ function requestApproval(session, member) {
       link.end('failed', true);
     }
   };
+  member.approve = approve;
   row.append(label, reject, approve);
   $('devices').prepend(row);
   $('deviceMessage').textContent = '';
@@ -255,6 +265,20 @@ async function addPhone(session, id, sdp, signal) {
       },
       onControl(message) {
         if (message === 'left') return link.end();
+        if (!member.approved && /^resume-\\d{40}$/.test(message) && member.approve && !member.approve.disabled) {
+          const token = message.slice(7);
+          const prior = [...session.members].find(m => m !== member && m.approved && m.resumeToken === token);
+          if (prior) {
+            // Reuse approval only after proof of the secret sent on the original encrypted channel.
+            member.resumeToken = token;
+            prior.resumeToken = null;
+            prior.link.end('replaced');
+            session.members.delete(prior);
+            prior.row?.remove();
+            member.approve.click();
+          } else link.send('resume-denied');
+          return;
+        }
         if (!member.approved) return;
         if (message === 'playing') member.state.textContent = 'Playing';
         if (message === 'silent') member.state.textContent = 'Muted on phone';
@@ -264,6 +288,12 @@ async function addPhone(session, id, sdp, signal) {
         if (member.approved) member.state.textContent = online ? 'Connected' : 'Reconnecting…';
       },
       onEnd(reason) {
+        if (room === session && reason === 'lost' && member.approved && member.resumeToken && signal) {
+          member.state.textContent = 'Offline · waiting to reconnect';
+          $('deviceMessage').textContent = 'Phone ' + member.pin + ' lost its connection. Its approval is retained until you remove it or close the room.';
+          refreshCount();
+          return;
+        }
         session.members.delete(member);
         member.row?.remove();
         if (room !== session) return;
@@ -343,13 +373,42 @@ const endMessages = {
   service: 'Could not reach the room service. Check your internet connection or choose Pair manually.',
   timeout: 'Pairing timed out. Check the room code and use the same Wi-Fi. You can also pair manually.',
   failed: 'Pairing failed. Try connecting again on the same Wi-Fi.',
-  lost: 'The connection closed. If the PC is still sharing, reconnect to the room.'
+  lost: 'The connection closed. If the PC is still sharing, reconnect to the room.',
+  'lost-final': 'Could not restore the connection. Check the room code and reconnect.'
 };
+
+function retryPhone(session) {
+  if (phone !== session) return;
+  if (session.retryCount >= 8) return endPhone('lost-final');
+  session.retryCount++;
+  session.recovering = true;
+  session.offline = true;
+  phoneStatus('Reconnecting…', 'Your approval is saved for this room. Waiting for the network to return.');
+  clearTimeout(session.retryTimer);
+  const resume = () => {
+    if (phone !== session || !session.recovering || !navigator.onLine) return;
+    const options = { token: session.resumeToken, retryCount: session.retryCount, userPaused: session.userPaused, muted: audio.muted };
+    phone = null;
+    session.signalling?.close();
+    session.link?.end('retry');
+    session.lock?.release().catch(() => {});
+    audio.pause();
+    audio.srcObject = null;
+    join(session.code, options);
+  };
+  session.retryNow = resume;
+  session.retryTimer = setTimeout(resume, Math.min(2000 * session.retryCount, 12000));
+}
 
 function endPhone(reason = 'left') {
   const session = phone;
   if (!session) return;
+  if (['lost','service','timeout','failed','missing','busy'].includes(reason) && session.code && session.resumeToken) {
+    retryPhone(session);
+    return;
+  }
   phone = null;
+  clearTimeout(session.retryTimer);
   session.signalling?.close();
   session.link?.end(reason, reason === 'left');
   session.lock?.release().catch(() => {});
@@ -453,9 +512,19 @@ function onControl(session, message) {
     session.pin = message.slice(6);
     $('pin').textContent = session.pin;
     $('pinBox').hidden = false;
+    if (session.resumeToken) {
+      phoneStatus('Restoring approval…', 'Reconnecting to your PC.');
+      session.link.send('resume-' + session.resumeToken);
+    } else phoneStatus('Waiting for approval', 'Click Allow next to this number on your PC.');
+  } else if (/^resume-key-\\d{40}$/.test(message)) {
+    session.resumeToken = message.slice(11);
+  } else if (message === 'resume-denied') {
+    session.resumeToken = null;
     phoneStatus('Waiting for approval', 'Click Allow next to this number on your PC.');
   } else if (message === 'approved' && session.pin && !session.approved) {
     session.approved = true;
+    session.retryCount = 0;
+    session.recovering = false;
     setupMediaSession();
     session.link.deadline(0);
     $('pinBox').hidden = true;
@@ -471,10 +540,11 @@ function onControl(session, message) {
   }
 }
 
-async function join(code) {
+async function join(code, recovery = {}) {
   if (!rtc || room || phone) return;
   const manual = !code;
-  const session = phone = { code, manual };
+  const session = phone = { code, manual, resumeToken: recovery.token, retryCount: recovery.retryCount || 0, userPaused: recovery.userPaused || false };
+  audio.muted = recovery.muted || false;
   $('manualPhone').hidden = $('pinBox').hidden = $('playback').hidden = true;
   $('answerError').textContent = $('wakeError').textContent = '';
   $('wake').checked = false;
@@ -649,14 +719,23 @@ $('wake').onchange = updateWakeLock;
 document.addEventListener('visibilitychange', () => {
   updateWakeLock();
   // Do not pause, close the peer, or request a screen wake lock on lock.
-  if (!document.hidden) restorePlayback();
+  if (!document.hidden) {
+    if (phone?.recovering) phone.retryNow?.();
+    else restorePlayback();
+  }
 });
-window.addEventListener('pageshow', restorePlayback);
-document.addEventListener('resume', restorePlayback);
-window.addEventListener('pagehide', () => {
+function recoverOnWake() {
+  if (phone?.recovering) phone.retryNow?.();
+  else restorePlayback();
+}
+window.addEventListener('pageshow', recoverOnWake);
+window.addEventListener('online', recoverOnWake);
+document.addEventListener('resume', recoverOnWake);
+window.addEventListener('pagehide', event => {
   captureAttempt++;
-  endRoom();
-  endPhone();
+  if (!event.persisted && room) endRoom();
+  // A listener can be suspended or placed in the back-forward cache.
+  // Do not explicitly close its peer merely because the page becomes hidden.
 });
 $('openHelp').onclick = () => $('guide').showModal();
 $('test').onclick = () => checkBrowser($('test'), $('testStatus'));
