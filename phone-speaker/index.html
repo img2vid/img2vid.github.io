@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="speaker.css">
   <script src="/toolbox/theme.js"></script>
   <script defer src="vendor/qrcode.min.js"></script>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=screen-off-recovery-2"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -171,7 +171,7 @@
     <p id="testStatus" role="status">Checks the room service and sends silent audio within this browser. Does not capture your screen or test other devices.</p>
   </div>
   <h3>Can I listen with the screen off?</h3>
-  <p>Start audible playback, leave Keep screen awake unchecked, then lock the phone. If your browser supports media notifications, use its Play and Pause controls without reopening the page. Keep the browser running. On Android, if playback stops, check whether your browser is restricted under Settings → Apps → your browser → Battery; allow background battery use if available. Some phones and browsers suspend WebRTC while locked, so uninterrupted screen-off playback cannot be guaranteed. If playback cannot resume, unlock the phone and reconnect; the optional Keep screen awake checkbox is a fallback.</p>
+  <p>Start audible playback, leave Keep screen awake unchecked, then lock the phone. If your browser supports media notifications, use its Play and Pause controls without reopening the page. Keep the browser running. On Android, if playback stops, check whether your browser is restricted under Settings → Apps → your browser → Battery; allow background battery use if available. Some phones and browsers suspend WebRTC while locked, so uninterrupted screen-off playback cannot be guaranteed. If the phone temporarily loses its connection, room-code connections automatically try to reconnect using the existing approval. Unlock the phone if your browser has suspended it. If recovery fails, reconnect manually. The optional Keep screen awake checkbox is a fallback.</p>
   <h3>Can I use several phones?</h3>
   <p>Yes. Repeat the phone steps with the same room code for each one. Timing can differ slightly between phones.</p>
   <h3>What is shared?</h3>
